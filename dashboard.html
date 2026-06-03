@@ -1,0 +1,6431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cross-Channel Marketing Analytics Dashboard</title>
+    <!-- Google Fonts - Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* Base styles */
+        :root {
+            --bg-color: #0b0f19;
+            --card-bg: rgba(22, 28, 45, 0.7);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --accent-primary: #6366f1; /* Indigo */
+            --accent-secondary: #0ea5e9; /* Sky Blue */
+            --accent-fb: #1877f2;
+            --accent-gg: #ea4335;
+            --accent-tt: #00f2fe;
+            --success: #10b981;
+            --font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.15) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(14, 165, 233, 0.15) 0px, transparent 50%);
+            background-attachment: fixed;
+            color: var(--text-main);
+            font-family: var(--font-family);
+            min-height: 100vh;
+            padding: 2rem 1.5rem;
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Header design */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid var(--card-border);
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .logo-area h1 {
+            font-size: 1.8rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #fff 0%, #a5b4fc 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.025em;
+        }
+
+        .logo-area p {
+            color: var(--text-muted);
+            font-size: 0.875rem;
+            margin-top: 0.25rem;
+        }
+
+        .logo-area p span {
+            color: var(--accent-primary);
+            font-weight: 600;
+        }
+
+        /* Controls / Filters */
+        .filters-container {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.375rem;
+        }
+
+        .filter-group label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .select-input, .date-input, .search-input {
+            background-color: rgba(17, 24, 39, 0.8);
+            border: 1px solid var(--card-border);
+            color: var(--text-main);
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            font-size: 0.875rem;
+            font-family: inherit;
+            outline: none;
+            transition: all 0.2s ease;
+        }
+
+        .select-input:focus, .date-input:focus, .search-input:focus {
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.25);
+        }
+
+        /* KPI Cards Grid */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.25rem;
+            margin-bottom: 2rem;
+        }
+
+        .kpi-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            backdrop-filter: blur(12px);
+            transition: transform 0.2s ease, border-color 0.2s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-2px);
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+
+        .kpi-title {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .kpi-value {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 0.25rem;
+        }
+
+        .kpi-desc {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        /* Main Content Charts Layout */
+        .dashboard-layout {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        @media (max-width: 1024px) {
+            .dashboard-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            backdrop-filter: blur(12px);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #ffffff;
+            letter-spacing: -0.01em;
+        }
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            height: 320px;
+        }
+
+        .small-charts-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+        }
+
+        /* Table Card styling */
+        .table-card {
+            margin-bottom: 2rem;
+        }
+
+        .table-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.875rem;
+        }
+
+        th {
+            border-bottom: 1px solid var(--card-border);
+            padding: 0.75rem 1rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            cursor: pointer;
+            user-select: none;
+            transition: color 0.2s ease;
+        }
+
+        th:hover {
+            color: #ffffff;
+        }
+
+        th.sort-asc::after {
+            content: " ▲";
+            font-size: 0.7rem;
+        }
+
+        th.sort-desc::after {
+            content: " ▼";
+            font-size: 0.7rem;
+        }
+
+        td {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+            color: #e5e7eb;
+        }
+
+        tr:hover td {
+            background-color: rgba(255, 255, 255, 0.02);
+        }
+
+        /* Platform Badges */
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .badge-facebook {
+            background-color: rgba(24, 119, 242, 0.15);
+            color: #1877f2;
+            border: 1px solid rgba(24, 119, 242, 0.3);
+        }
+
+        .badge-google {
+            background-color: rgba(234, 67, 53, 0.15);
+            color: #f87171;
+            border: 1px solid rgba(234, 67, 53, 0.3);
+        }
+
+        .badge-tiktok {
+            background-color: rgba(0, 242, 254, 0.1);
+            color: #38bdf8;
+            border: 1px solid rgba(0, 242, 254, 0.3);
+        }
+
+        /* Insights section */
+        .insights-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.25rem;
+            margin-top: 1rem;
+        }
+
+        .insight-item {
+            background-color: rgba(255, 255, 255, 0.02);
+            border-left: 3px solid var(--accent-primary);
+            padding: 1rem;
+            border-radius: 0 0.5rem 0.5rem 0;
+        }
+
+        .insight-title {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 0.25rem;
+        }
+
+        .insight-text {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        /* Footer styling */
+        footer {
+            margin-top: 3rem;
+            text-align: center;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--card-border);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Dashboard Header -->
+        <header>
+            <div class="logo-area">
+                <h1>Cross-Channel Marketing Analytics</h1>
+                <p>Interactive Performance Dashboard | Unified Data Model | Analyst: <span>Haveesh Kumar</span></p>
+            </div>
+            
+            <!-- Dynamic Filters -->
+            <div class="filters-container">
+                <div class="filter-group">
+                    <label for="platformFilter">Channel</label>
+                    <select id="platformFilter" class="select-input" onchange="updateDashboard()">
+                        <option value="All">All Channels</option>
+                        <option value="Facebook">Facebook Ads</option>
+                        <option value="Google">Google Ads</option>
+                        <option value="TikTok">TikTok Ads</option>
+                    </select>
+                </div>
+                
+                <div class="filter-group">
+                    <label for="startDate">Start Date</label>
+                    <input type="date" id="startDate" class="date-input" value="2024-01-01" onchange="updateDashboard()">
+                </div>
+                
+                <div class="filter-group">
+                    <label for="endDate">End Date</label>
+                    <input type="date" id="endDate" class="date-input" value="2024-01-30" onchange="updateDashboard()">
+                </div>
+            </div>
+        </header>
+
+        <!-- KPI Summary Cards -->
+        <section class="kpi-grid">
+            <div class="kpi-card" style="border-bottom: 3px solid var(--accent-primary);">
+                <div class="kpi-title">Total Spend</div>
+                <div class="kpi-value" id="kpiSpend">$0.00</div>
+                <div class="kpi-desc">Consolidated marketing cost</div>
+            </div>
+            <div class="kpi-card" style="border-bottom: 3px solid var(--accent-secondary);">
+                <div class="kpi-title">Impressions</div>
+                <div class="kpi-value" id="kpiImpressions">0</div>
+                <div class="kpi-desc">Total channel exposure</div>
+            </div>
+            <div class="kpi-card" style="border-bottom: 3px solid #f59e0b;">
+                <div class="kpi-title">Clicks</div>
+                <div class="kpi-value" id="kpiClicks">0</div>
+                <div class="kpi-desc">Total user engagements</div>
+            </div>
+            <div class="kpi-card" style="border-bottom: 3px solid var(--success);">
+                <div class="kpi-title">Conversions</div>
+                <div class="kpi-value" id="kpiConversions">0</div>
+                <div class="kpi-desc">Completed acquisitions</div>
+            </div>
+            <div class="kpi-card" style="border-bottom: 3px solid #8b5cf6;">
+                <div class="kpi-title">Avg. CTR</div>
+                <div class="kpi-value" id="kpiCTR">0.00%</div>
+                <div class="kpi-desc">Click-through rate</div>
+            </div>
+            <div class="kpi-card" style="border-bottom: 3px solid #ec4899;">
+                <div class="kpi-title">Avg. CPC</div>
+                <div class="kpi-value" id="kpiCPC">$0.00</div>
+                <div class="kpi-desc">Cost per engagement click</div>
+            </div>
+            <div class="kpi-card" style="border-bottom: 3px solid #14b8a6;">
+                <div class="kpi-title">Avg. CPA</div>
+                <div class="kpi-value" id="kpiCPA">$0.00</div>
+                <div class="kpi-desc">Cost per conversion acquisition</div>
+            </div>
+        </section>
+
+        <!-- Charts Layout Section -->
+        <section class="dashboard-layout">
+            <!-- Left Chart - Daily Trend -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Daily Trend Analysis (Cost vs Clicks)</h2>
+                </div>
+                <div class="chart-container">
+                    <canvas id="trendChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Right Column - Channel Share Charts -->
+            <div class="small-charts-grid">
+                <!-- Channel Share of Spend -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Spend Breakdown by Channel</h2>
+                    </div>
+                    <div class="chart-container" style="height: 220px;">
+                        <canvas id="shareChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Detailed Campaign Analysis Table -->
+        <section class="card table-card">
+            <div class="card-header">
+                <h2 class="card-title">Campaign Performance Detail</h2>
+                <div class="table-controls">
+                    <input type="text" id="tableSearch" class="search-input" placeholder="Search campaign..." oninput="renderTable()">
+                </div>
+            </div>
+            
+            <div class="table-wrapper">
+                <table id="performanceTable">
+                    <thead>
+                        <tr>
+                            <th onclick="sortTable('campaign_name')">Campaign Name</th>
+                            <th onclick="sortTable('platform')">Channel</th>
+                            <th onclick="sortTable('impressions')">Impressions</th>
+                            <th onclick="sortTable('clicks')">Clicks</th>
+                            <th onclick="sortTable('ctr')">CTR</th>
+                            <th onclick="sortTable('cost')">Spend</th>
+                            <th onclick="sortTable('conversions')">Conversions</th>
+                            <th onclick="sortTable('cpc')">CPC</th>
+                            <th onclick="sortTable('cpa')">CPA</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        <!-- Rendered dynamically -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Executive Analytics Insights -->
+        <section class="card" style="margin-bottom: 2rem;">
+            <div class="card-header">
+                <h2 class="card-title">Cross-Channel Analytics Insights</h2>
+            </div>
+            <div class="insights-grid">
+                <div class="insight-item" style="border-left-color: var(--accent-tt);">
+                    <div class="insight-title">TikTok: Highest Reach & Engagement Volume</div>
+                    <div class="insight-text">
+                        TikTok drove 28.7M impressions (70.9% share) and 461.8k clicks, operating with the lowest CPC ($0.16). It is the primary engine for top-of-funnel brand awareness.
+                    </div>
+                </div>
+                <div class="insight-item" style="border-left-color: var(--accent-gg);">
+                    <div class="insight-title">Google: Outstanding Conversion Engine</div>
+                    <div class="insight-text">
+                        Google search ads produced $210,900.00 in Conversion Value with a CPA of $8.93. Google represents the highest intent traffic and contributes the highest return on spend.
+                    </div>
+                </div>
+                <div class="insight-item" style="border-left-color: var(--accent-fb);">
+                    <div class="insight-title">Facebook: Highest Efficiency</div>
+                    <div class="insight-text">
+                        Facebook achieved the lowest Cost Per Acquisition (CPA) of $7.64 and the highest average Click-Through Rate (CTR) of 1.96%, proving highly cost-efficient.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <footer>
+            <p>&copy; 2026 Cross-Channel Performance Dashboard. Prepared by Haveesh Kumar.</p>
+        </footer>
+    </div>
+
+    <!-- Script Block containing Raw Data and Logic -->
+    <script>
+        // RAW DATA EMBEDDED DYNAMICALLY
+        const rawData = [
+  {
+    "date": "2024-01-01",
+    "platform": "Facebook",
+    "campaign_id": "fb_1001",
+    "campaign_name": "Brand_Awareness_Q1",
+    "ad_group_id": "fbset_2001",
+    "ad_group_name": "Broad_Audience_18-35",
+    "impressions": 45623,
+    "clicks": 892,
+    "cost": 127.5,
+    "conversions": 12,
+    "conversion_value": 0.0,
+    "video_views": 8234,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-01",
+    "platform": "Facebook",
+    "campaign_id": "fb_1002",
+    "campaign_name": "Conversions_Retargeting",
+    "ad_group_id": "fbset_2002",
+    "ad_group_name": "Cart_Abandoners",
+    "impressions": 12456,
+    "clicks": 567,
+    "cost": 215.8,
+    "conversions": 34,
+    "conversion_value": 0.0,
+    "video_views": 1234,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-01",
+    "platform": "Facebook",
+    "campaign_id": "fb_1003",
+    "campaign_name": "Traffic_Drive_Jan",
+    "ad_group_id": "fbset_2003",
+    "ad_group_name": "Lookalike_Purchasers",
+    "impressions": 34567,
+    "clicks": 1234,
+    "cost": 189.9,
+    "conversions": 23,
+    "conversion_value": 0.0,
+    "video_views": 4567,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-02",
+    "platform": "Facebook",
+    "campaign_id": "fb_1001",
+    "campaign_name": "Brand_Awareness_Q1",
+    "ad_group_id": "fbset_2001",
+    "ad_group_name": "Broad_Audience_18-35",
+    "impressions": 42345,
+    "clicks": 823,
+    "cost": 118.2,
+    "conversions": 10,
+    "conversion_value": 0.0,
+    "video_views": 7890,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-02",
+    "platform": "Facebook",
+    "campaign_id": "fb_1002",
+    "campaign_name": "Conversions_Retargeting",
+    "ad_group_id": "fbset_2002",
+    "ad_group_name": "Cart_Abandoners",
+    "impressions": 13678,
+    "clicks": 623,
+    "cost": 234.5,
+    "conversions": 38,
+    "conversion_value": 0.0,
+    "video_views": 1456,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-02",
+    "platform": "Facebook",
+    "campaign_id": "fb_1003",
+    "campaign_name": "Traffic_Drive_Jan",
+    "ad_group_id": "fbset_2003",
+    "ad_group_name": "Lookalike_Purchasers",
+    "impressions": 36789,
+    "clicks": 1345,
+    "cost": 201.3,
+    "conversions": 25,
+    "conversion_value": 0.0,
+    "video_views": 4890,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-03",
+    "platform": "Facebook",
+    "campaign_id": "fb_1001",
+    "campaign_name": "Brand_Awareness_Q1",
+    "ad_group_id": "fbset_2001",
+    "ad_group_name": "Broad_Audience_18-35",
+    "impressions": 48234,
+    "clicks": 967,
+    "cost": 134.8,
+    "conversions": 14,
+    "conversion_value": 0.0,
+    "video_views": 8901,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-03",
+    "platform": "Facebook",
+    "campaign_id": "fb_1002",
+    "campaign_name": "Conversions_Retargeting",
+    "ad_group_id": "fbset_2002",
+    "ad_group_name": "Cart_Abandoners",
+    "impressions": 11234,
+    "clicks": 489,
+    "cost": 198.7,
+    "conversions": 31,
+    "conversion_value": 0.0,
+    "video_views": 1123,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-03",
+    "platform": "Facebook",
+    "campaign_id": "fb_1003",
+    "campaign_name": "Traffic_Drive_Jan",
+    "ad_group_id": "fbset_2003",
+    "ad_group_name": "Lookalike_Purchasers",
+    "impressions": 38901,
+    "clicks": 1456,
+    "cost": 213.4,
+    "conversions": 28,
+    "conversion_value": 0.0,
+    "video_views": 5234,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-04",
+    "platform": "Facebook",
+    "campaign_id": "fb_1001",
+    "campaign_name": "Brand_Awareness_Q1",
+    "ad_group_id": "fbset_2001",
+    "ad_group_name": "Broad_Audience_18-35",
+    "impressions": 51234,
+    "clicks": 1023,
+    "cost": 142.3,
+    "conversions": 15,
+    "conversion_value": 0.0,
+    "video_views": 9234,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-04",
+    "platform": "Facebook",
+    "campaign_id": "fb_1002",
+    "campaign_name": "Conversions_Retargeting",
+    "ad_group_id": "fbset_2002",
+    "ad_group_name": "Cart_Abandoners",
+    "impressions": 14567,
+    "clicks": 678,
+    "cost": 245.6,
+    "conversions": 42,
+    "conversion_value": 0.0,
+    "video_views": 1567,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-04",
+    "platform": "Facebook",
+    "campaign_id": "fb_1004",
+    "campaign_name": "Video_Views_Campaign",
+    "ad_group_id": "fbset_2004",
+    "ad_group_name": "Video_Enthusiasts",
+    "impressions": 67890,
+    "clicks": 234,
+    "cost": 89.5,
+    "conversions": 5,
+    "conversion_value": 0.0,
+    "video_views": 45678,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-05",
+    "platform": "Facebook",
+    "campaign_id": "fb_1001",
+    "campaign_name": "Brand_Awareness_Q1",
+    "ad_group_id": "fbset_2001",
+    "ad_group_name": "Broad_Audience_18-35",
+    "impressions": 46789,
+    "clicks": 934,
+    "cost": 131.2,
+    "conversions": 13,
+    "conversion_value": 0.0,
+    "video_views": 8567,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-05",
+    "platform": "Facebook",
+    "campaign_id": "fb_1002",
+    "campaign_name": "Conversions_Retargeting",
+    "ad_group_id": "fbset_2002",
+    "ad_group_name": "Cart_Abandoners",
+    "impressions": 12890,
+    "clicks": 567,
+    "cost": 220.3,
+    "conversions": 36,
+    "conversion_value": 0.0,
+    "video_views": 1345,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-05",
+    "platform": "Facebook",
+    "campaign_id": "fb_1004",
+    "campaign_name": "Video_Views_Campaign",
+    "ad_group_id": "fbset_2004",
+    "ad_group_name": "Video_Enthusiasts",
+    "impressions": 71234,
+    "clicks": 256,
+    "cost": 94.8,
+    "conversions": 6,
+    "conversion_value": 0.0,
+    "video_views": 48901,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-06",
+    "platform": "Facebook",
+    "campaign_id": "fb_1001",
+    "campaign_name": "Brand_Awareness_Q1",
+    "ad_group_id": "fbset_2001",
+    "ad_group_name": "Broad_Audience_18-35",
+    "impressions": 44567,
+    "clicks": 878,
+    "cost": 125.6,
+    "conversions": 11,
+    "conversion_value": 0.0,
+    "video_views": 8123,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-06",
+    "platform": "Facebook",
+    "campaign_id": "fb_1003",
+    "campaign_name": "Traffic_Drive_Jan",
+    "ad_group_id": "fbset_2003",
+    "ad_group_name": "Lookalike_Purchasers",
+    "impressions": 35678,
+    "clicks": 1289,
+    "cost": 195.6,
+    "conversions": 24,
+    "conversion_value": 0.0,
+    "video_views": 4678,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-06",
+    "platform": "Facebook",
+    "campaign_id": "fb_1004",
+    "campaign_name": "Video_Views_Campaign",
+    "ad_group_id": "fbset_2004",
+    "ad_group_name": "Video_Enthusiasts",
+    "impressions": 69456,
+    "clicks": 245,
+    "cost": 91.2,
+    "conversions": 5,
+    "conversion_value": 0.0,
+    "video_views": 47234,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-07",
+    "platform": "Facebook",
+    "campaign_id": "fb_1001",
+    "campaign_name": "Brand_Awareness_Q1",
+    "ad_group_id": "fbset_2001",
+    "ad_group_name": "Broad_Audience_18-35",
+    "impressions": 49876,
+    "clicks": 1067,
+    "cost": 145.9,
+    "conversions": 16,
+    "conversion_value": 0.0,
+    "video_views": 9567,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-07",
+    "platform": "Facebook",
+    "campaign_id": "fb_1002",
+    "campaign_name": "Conversions_Retargeting",
+    "ad_group_id": "fbset_2002",
+    "ad_group_name": "Cart_Abandoners",
+    "impressions": 13456,
+    "clicks": 623,
+    "cost": 237.8,
+    "conversions": 40,
+    "conversion_value": 0.0,
+    "video_views": 1456,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-07",
+    "platform": "Facebook",
+    "campaign_id": "fb_1003",
+    "campaign_name": "Traffic_Drive_Jan",
+    "ad_group_id": "fbset_2003",
+    "ad_group_name": "Lookalike_Purchasers",
+    "impressions": 37234,
+    "clicks": 1367,
+    "cost": 207.9,
+    "conversions": 27,
+    "conversion_value": 0.0,
+    "video_views": 5012,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-08",
+    "platform": "Facebook",
+    "campaign_id": "fb_1001",
+    "campaign_name": "Brand_Awareness_Q1",
+    "ad_group_id": "fbset_2001",
+    "ad_group_name": "Broad_Audience_18-35",
+    "impressions": 47234,
+    "clicks": 945,
+    "cost": 135.4,
+    "conversions": 14,
+    "conversion_value": 0.0,
+    "video_views": 8789,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-08",
+    "platform": "Facebook",
+    "campaign_id": "fb_1002",
+    "campaign_name": "Conversions_Retargeting",
+    "ad_group_id": "fbset_2002",
+    "ad_group_name": "Cart_Abandoners",
+    "impressions": 12123,
+    "clicks": 534,
+    "cost": 212.4,
+    "conversions": 35,
+    "conversion_value": 0.0,
+    "video_views": 1234,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-08",
+    "platform": "Facebook",
+    "campaign_id": "fb_1004",
+    "campaign_name": "Video_Views_Campaign",
+    "ad_group_id": "fbset_2004",
+    "ad_group_name": "Video_Enthusiasts",
+    "impressions": 73456,
+    "clicks": 267,
+    "cost": 98.3,
+    "conversions": 7,
+    "conversion_value": 0.0,
+    "video_views": 50123,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-09",
+    "platform": "Facebook",
+    "campaign_id": "fb_1001",
+    "campaign_name": "Brand_Awareness_Q1",
+    "ad_group_id": "fbset_2001",
+    "ad_group_name": "Broad_Audience_18-35",
+    "impressions": 50123,
+    "clicks": 1012,
+    "cost": 141.7,
+    "conversions": 15,
+    "conversion_value": 0.0,
+    "video_views": 9345,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-09",
+    "platform": "Facebook",
+    "campaign_id": "fb_1003",
+    "campaign_name": "Traffic_Drive_Jan",
+    "ad_group_id": "fbset_2003",
+    "ad_group_name": "Lookalike_Purchasers",
+    "impressions": 36456,
+    "clicks": 1312,
+    "cost": 199.8,
+    "conversions": 26,
+    "conversion_value": 0.0,
+    "video_views": 4823,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-09",
+    "platform": "Facebook",
+    "campaign_id": "fb_1004",
+    "campaign_name": "Video_Views_Campaign",
+    "ad_group_id": "fbset_2004",
+    "ad_group_name": "Video_Enthusiasts",
+    "impressions": 70123,
+    "clicks": 253,
+    "cost": 93.6,
+    "conversions": 6,
+    "conversion_value": 0.0,
+    "video_views": 48234,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-10",
+    "platform": "Facebook",
+    "campaign_id": "fb_1001",
+    "campaign_name": "Brand_Awareness_Q1",
+    "ad_group_id": "fbset_2001",
+    "ad_group_name": "Broad_Audience_18-35",
+    "impressions": 48567,
+    "clicks": 978,
+    "cost": 137.8,
+    "conversions": 14,
+    "conversion_value": 0.0,
+    "video_views": 8945,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-10",
+    "platform": "Facebook",
+    "campaign_id": "fb_1002",
+    "campaign_name": "Conversions_Retargeting",
+    "ad_group_id": "fbset_2002",
+    "ad_group_name": "Cart_Abandoners",
+    "impressions": 13789,
+    "clicks": 645,
+    "cost": 241.2,
+    "conversions": 41,
+    "conversion_value": 0.0,
+    "video_views": 1489,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-10",
+    "platform": "Facebook",
+    "campaign_id": "fb_1003",
+    "campaign_name": "Traffic_Drive_Jan",
+    "ad_group_id": "fbset_2003",
+    "ad_group_name": "Lookalike_Purchasers",
+    "impressions": 38456,
+    "clicks": 1423,
+    "cost": 217.5,
+    "conversions": 29,
+    "conversion_value": 0.0,
+    "video_views": 5123,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-11",
+    "platform": "Facebook",
+    "campaign_id": "fb_1001",
+    "campaign_name": "Brand_Awareness_Q1",
+    "ad_group_id": "fbset_2001",
+    "ad_group_name": "Broad_Audience_18-35",
+    "impressions": 52123,
+    "clicks": 1089,
+    "cost": 148.6,
+    "conversions": 17,
+    "conversion_value": 0.0,
+    "video_views": 9567,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-11",
+    "platform": "Facebook",
+    "campaign_id": "fb_1002",
+    "campaign_name": "Conversions_Retargeting",
+    "ad_group_id": "fbset_2002",
+    "ad_group_name": "Cart_Abandoners",
+    "impressions": 14567,
+    "clicks": 723,
+    "cost": 256.4,
+    "conversions": 44,
+    "conversion_value": 0.0,
+    "video_views": 1612,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-11",
+    "platform": "Facebook",
+    "campaign_id": "fb_1003",
+    "campaign_name": "Traffic_Drive_Jan",
+    "ad_group_id": "fbset_2003",
+    "ad_group_name": "Lookalike_Purchasers",
+    "impressions": 39789,
+    "clicks": 1534,
+    "cost": 225.8,
+    "conversions": 31,
+    "conversion_value": 0.0,
+    "video_views": 5456,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-11",
+    "platform": "Facebook",
+    "campaign_id": "fb_1004",
+    "campaign_name": "Video_Views_Campaign",
+    "ad_group_id": "fbset_2004",
+    "ad_group_name": "Video_Enthusiasts",
+    "impressions": 76234,
+    "clicks": 278,
+    "cost": 101.5,
+    "conversions": 8,
+    "conversion_value": 0.0,
+    "video_views": 52345,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-12",
+    "platform": "Facebook",
+    "campaign_id": "fb_1001",
+    "campaign_name": "Brand_Awareness_Q1",
+    "ad_group_id": "fbset_2001",
+    "ad_group_name": "Broad_Audience_18-35",
+    "impressions": 49234,
+    "clicks": 1012,
+    "cost": 140.3,
+    "conversions": 15,
+    "conversion_value": 0.0,
+    "video_views": 9123,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-12",
+    "platform": "Facebook",
+    "campaign_id": "fb_1002",
+    "campaign_name": "Conversions_Retargeting",
+    "ad_group_id": "fbset_2002",
+    "ad_group_name": "Cart_Abandoners",
+    "impressions": 13456,
+    "clicks": 634,
+    "cost": 239.7,
+    "conversions": 39,
+    "conversion_value": 0.0,
+    "video_views": 1378,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-12",
+    "platform": "Facebook",
+    "campaign_id": "fb_1003",
+    "campaign_name": "Traffic_Drive_Jan",
+    "ad_group_id": "fbset_2003",
+    "ad_group_name": "Lookalike_Purchasers",
+    "impressions": 37890,
+    "clicks": 1398,
+    "cost": 212.4,
+    "conversions": 28,
+    "conversion_value": 0.0,
+    "video_views": 5012,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-12",
+    "platform": "Facebook",
+    "campaign_id": "fb_1004",
+    "campaign_name": "Video_Views_Campaign",
+    "ad_group_id": "fbset_2004",
+    "ad_group_name": "Video_Enthusiasts",
+    "impressions": 72890,
+    "clicks": 261,
+    "cost": 96.8,
+    "conversions": 7,
+    "conversion_value": 0.0,
+    "video_views": 49567,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-13",
+    "platform": "Facebook",
+    "campaign_id": "fb_1001",
+    "campaign_name": "Brand_Awareness_Q1",
+    "ad_group_id": "fbset_2001",
+    "ad_group_name": "Broad_Audience_18-35",
+    "impressions": 42345,
+    "clicks": 856,
+    "cost": 121.5,
+    "conversions": 12,
+    "conversion_value": 0.0,
+    "video_views": 7890,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-13",
+    "platform": "Facebook",
+    "campaign_id": "fb_1002",
+    "campaign_name": "Conversions_Retargeting",
+    "ad_group_id": "fbset_2002",
+    "ad_group_name": "Cart_Abandoners",
+    "impressions": 11234,
+    "clicks": 523,
+    "cost": 198.6,
+    "conversions": 32,
+    "conversion_value": 0.0,
+    "video_views": 1123,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-13",
+    "platform": "Facebook",
+    "campaign_id": "fb_1003",
+    "campaign_name": "Traffic_Drive_Jan",
+    "ad_group_id": "fbset_2003",
+    "ad_group_name": "Lookalike_Purchasers",
+    "impressions": 33456,
+    "clicks": 1203,
+    "cost": 185.3,
+    "conversions": 23,
+    "conversion_value": 0.0,
+    "video_views": 4234,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-13",
+    "platform": "Facebook",
+    "campaign_id": "fb_1004",
+    "campaign_name": "Video_Views_Campaign",
+    "ad_group_id": "fbset_2004",
+    "ad_group_name": "Video_Enthusiasts",
+    "impressions": 64567,
+    "clicks": 238,
+    "cost": 83.4,
+    "conversions": 5,
+    "conversion_value": 0.0,
+    "video_views": 43234,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-14",
+    "platform": "Facebook",
+    "campaign_id": "fb_1001",
+    "campaign_name": "Brand_Awareness_Q1",
+    "ad_group_id": "fbset_2001",
+    "ad_group_name": "Broad_Audience_18-35",
+    "impressions": 40123,
+    "clicks": 798,
+    "cost": 114.7,
+    "conversions": 11,
+    "conversion_value": 0.0,
+    "video_views": 7345,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-14",
+    "platform": "Facebook",
+    "campaign_id": "fb_1002",
+    "campaign_name": "Conversions_Retargeting",
+    "ad_group_id": "fbset_2002",
+    "ad_group_name": "Cart_Abandoners",
+    "impressions": 10567,
+    "clicks": 489,
+    "cost": 185.9,
+    "conversions": 29,
+    "conversion_value": 0.0,
+    "video_views": 998,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-14",
+    "platform": "Facebook",
+    "campaign_id": "fb_1003",
+    "campaign_name": "Traffic_Drive_Jan",
+    "ad_group_id": "fbset_2003",
+    "ad_group_name": "Lookalike_Purchasers",
+    "impressions": 31234,
+    "clicks": 1123,
+    "cost": 173.8,
+    "conversions": 21,
+    "conversion_value": 0.0,
+    "video_views": 3890,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-14",
+    "platform": "Facebook",
+    "campaign_id": "fb_1004",
+    "campaign_name": "Video_Views_Campaign",
+    "ad_group_id": "fbset_2004",
+    "ad_group_name": "Video_Enthusiasts",
+    "impressions": 61234,
+    "clicks": 223,
+    "cost": 78.9,
+    "conversions": 4,
+    "conversion_value": 0.0,
+    "video_views": 40567,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-15",
+    "platform": "Facebook",
+    "campaign_id": "fb_1001",
+    "campaign_name": "Brand_Awareness_Q1",
+    "ad_group_id": "fbset_2001",
+    "ad_group_name": "Broad_Audience_18-35",
+    "impressions": 46789,
+    "clicks": 934,
+    "cost": 132.4,
+    "conversions": 14,
+    "conversion_value": 0.0,
+    "video_views": 8567,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-15",
+    "platform": "Facebook",
+    "campaign_id": "fb_1002",
+    "campaign_name": "Conversions_Retargeting",
+    "ad_group_id": "fbset_2002",
+    "ad_group_name": "Cart_Abandoners",
+    "impressions": 12890,
+    "clicks": 567,
+    "cost": 221.3,
+    "conversions": 37,
+    "conversion_value": 0.0,
+    "video_views": 1345,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-15",
+    "platform": "Facebook",
+    "campaign_id": "fb_1003",
+    "campaign_name": "Traffic_Drive_Jan",
+    "ad_group_id": "fbset_2003",
+    "ad_group_name": "Lookalike_Purchasers",
+    "impressions": 35678,
+    "clicks": 1289,
+    "cost": 196.6,
+    "conversions": 25,
+    "conversion_value": 0.0,
+    "video_views": 4678,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-15",
+    "platform": "Facebook",
+    "campaign_id": "fb_1004",
+    "campaign_name": "Video_Views_Campaign",
+    "ad_group_id": "fbset_2004",
+    "ad_group_name": "Video_Enthusiasts",
+    "impressions": 68456,
+    "clicks": 248,
+    "cost": 87.6,
+    "conversions": 6,
+    "conversion_value": 0.0,
+    "video_views": 46234,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-16",
+    "platform": "Facebook",
+    "campaign_id": "fb_1001",
+    "campaign_name": "Brand_Awareness_Q1",
+    "ad_group_id": "fbset_2001",
+    "ad_group_name": "Broad_Audience_18-35",
+    "impressions": 50234,
+    "clicks": 1023,
+    "cost": 143.8,
+    "conversions": 16,
+    "conversion_value": 0.0,
+    "video_views": 9234,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-16",
+    "platform": "Facebook",
+    "campaign_id": "fb_1002",
+    "campaign_name": "Conversions_Retargeting",
+    "ad_group_id": "fbset_2002",
+    "ad_group_name": "Cart_Abandoners",
+    "impressions": 14234,
+    "clicks": 678,
+    "cost": 248.5,
+    "conversions": 42,
+    "conversion_value": 0.0,
+    "video_views": 1567,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-16",
+    "platform": "Facebook",
+    "campaign_id": "fb_1003",
+    "campaign_name": "Traffic_Drive_Jan",
+    "ad_group_id": "fbset_2003",
+    "ad_group_name": "Lookalike_Purchasers",
+    "impressions": 38456,
+    "clicks": 1423,
+    "cost": 218.7,
+    "conversions": 30,
+    "conversion_value": 0.0,
+    "video_views": 5123,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-16",
+    "platform": "Facebook",
+    "campaign_id": "fb_1004",
+    "campaign_name": "Video_Views_Campaign",
+    "ad_group_id": "fbset_2004",
+    "ad_group_name": "Video_Enthusiasts",
+    "impressions": 73456,
+    "clicks": 267,
+    "cost": 94.2,
+    "conversions": 7,
+    "conversion_value": 0.0,
+    "video_views": 49890,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-17",
+    "platform": "Facebook",
+    "campaign_id": "fb_1001",
+    "campaign_name": "Brand_Awareness_Q1",
+    "ad_group_id": "fbset_2001",
+    "ad_group_name": "Broad_Audience_18-35",
+    "impressions": 51789,
+    "clicks": 1089,
+    "cost": 152.3,
+    "conversions": 18,
+    "conversion_value": 0.0,
+    "video_views": 9567,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-17",
+    "platform": "Facebook",
+    "campaign_id": "fb_1002",
+    "campaign_name": "Conversions_Retargeting",
+    "ad_group_id": "fbset_2002",
+    "ad_group_name": "Cart_Abandoners",
+    "impressions": 15234,
+    "clicks": 734,
+    "cost": 264.7,
+    "conversions": 46,
+    "conversion_value": 0.0,
+    "video_views": 1678,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-17",
+    "platform": "Facebook",
+    "campaign_id": "fb_1003",
+    "campaign_name": "Traffic_Drive_Jan",
+    "ad_group_id": "fbset_2003",
+    "ad_group_name": "Lookalike_Purchasers",
+    "impressions": 40123,
+    "clicks": 1534,
+    "cost": 232.8,
+    "conversions": 33,
+    "conversion_value": 0.0,
+    "video_views": 5456,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-17",
+    "platform": "Facebook",
+    "campaign_id": "fb_1004",
+    "campaign_name": "Video_Views_Campaign",
+    "ad_group_id": "fbset_2004",
+    "ad_group_name": "Video_Enthusiasts",
+    "impressions": 75890,
+    "clicks": 278,
+    "cost": 98.5,
+    "conversions": 8,
+    "conversion_value": 0.0,
+    "video_views": 51234,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-18",
+    "platform": "Facebook",
+    "campaign_id": "fb_1001",
+    "campaign_name": "Brand_Awareness_Q1",
+    "ad_group_id": "fbset_2001",
+    "ad_group_name": "Broad_Audience_18-35",
+    "impressions": 49567,
+    "clicks": 1012,
+    "cost": 144.6,
+    "conversions": 16,
+    "conversion_value": 0.0,
+    "video_views": 9123,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-18",
+    "platform": "Facebook",
+    "campaign_id": "fb_1002",
+    "campaign_name": "Conversions_Retargeting",
+    "ad_group_id": "fbset_2002",
+    "ad_group_name": "Cart_Abandoners",
+    "impressions": 14567,
+    "clicks": 689,
+    "cost": 253.4,
+    "conversions": 43,
+    "conversion_value": 0.0,
+    "video_views": 1489,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-18",
+    "platform": "Facebook",
+    "campaign_id": "fb_1003",
+    "campaign_name": "Traffic_Drive_Jan",
+    "ad_group_id": "fbset_2003",
+    "ad_group_name": "Lookalike_Purchasers",
+    "impressions": 38901,
+    "clicks": 1456,
+    "cost": 224.5,
+    "conversions": 31,
+    "conversion_value": 0.0,
+    "video_views": 5234,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-18",
+    "platform": "Facebook",
+    "campaign_id": "fb_1004",
+    "campaign_name": "Video_Views_Campaign",
+    "ad_group_id": "fbset_2004",
+    "ad_group_name": "Video_Enthusiasts",
+    "impressions": 72345,
+    "clicks": 261,
+    "cost": 92.7,
+    "conversions": 7,
+    "conversion_value": 0.0,
+    "video_views": 48567,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-19",
+    "platform": "Facebook",
+    "campaign_id": "fb_1001",
+    "campaign_name": "Brand_Awareness_Q1",
+    "ad_group_id": "fbset_2001",
+    "ad_group_name": "Broad_Audience_18-35",
+    "impressions": 47890,
+    "clicks": 967,
+    "cost": 138.4,
+    "conversions": 15,
+    "conversion_value": 0.0,
+    "video_views": 8789,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-19",
+    "platform": "Facebook",
+    "campaign_id": "fb_1002",
+    "campaign_name": "Conversions_Retargeting",
+    "ad_group_id": "fbset_2002",
+    "ad_group_name": "Cart_Abandoners",
+    "impressions": 13890,
+    "clicks": 634,
+    "cost": 235.8,
+    "conversions": 40,
+    "conversion_value": 0.0,
+    "video_views": 1378,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-19",
+    "platform": "Facebook",
+    "campaign_id": "fb_1003",
+    "campaign_name": "Traffic_Drive_Jan",
+    "ad_group_id": "fbset_2003",
+    "ad_group_name": "Lookalike_Purchasers",
+    "impressions": 37234,
+    "clicks": 1367,
+    "cost": 209.9,
+    "conversions": 28,
+    "conversion_value": 0.0,
+    "video_views": 5012,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-19",
+    "platform": "Facebook",
+    "campaign_id": "fb_1004",
+    "campaign_name": "Video_Views_Campaign",
+    "ad_group_id": "fbset_2004",
+    "ad_group_name": "Video_Enthusiasts",
+    "impressions": 70123,
+    "clicks": 253,
+    "cost": 89.4,
+    "conversions": 6,
+    "conversion_value": 0.0,
+    "video_views": 47234,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-20",
+    "platform": "Facebook",
+    "campaign_id": "fb_1001",
+    "campaign_name": "Brand_Awareness_Q1",
+    "ad_group_id": "fbset_2001",
+    "ad_group_name": "Broad_Audience_18-35",
+    "impressions": 43234,
+    "clicks": 878,
+    "cost": 125.7,
+    "conversions": 13,
+    "conversion_value": 0.0,
+    "video_views": 7890,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-20",
+    "platform": "Facebook",
+    "campaign_id": "fb_1002",
+    "campaign_name": "Conversions_Retargeting",
+    "ad_group_id": "fbset_2002",
+    "ad_group_name": "Cart_Abandoners",
+    "impressions": 11890,
+    "clicks": 545,
+    "cost": 202.3,
+    "conversions": 34,
+    "conversion_value": 0.0,
+    "video_views": 1156,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-20",
+    "platform": "Facebook",
+    "campaign_id": "fb_1003",
+    "campaign_name": "Traffic_Drive_Jan",
+    "ad_group_id": "fbset_2003",
+    "ad_group_name": "Lookalike_Purchasers",
+    "impressions": 34567,
+    "clicks": 1234,
+    "cost": 189.6,
+    "conversions": 24,
+    "conversion_value": 0.0,
+    "video_views": 4567,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-20",
+    "platform": "Facebook",
+    "campaign_id": "fb_1004",
+    "campaign_name": "Video_Views_Campaign",
+    "ad_group_id": "fbset_2004",
+    "ad_group_name": "Video_Enthusiasts",
+    "impressions": 65234,
+    "clicks": 234,
+    "cost": 81.2,
+    "conversions": 5,
+    "conversion_value": 0.0,
+    "video_views": 43567,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-21",
+    "platform": "Facebook",
+    "campaign_id": "fb_1001",
+    "campaign_name": "Brand_Awareness_Q1",
+    "ad_group_id": "fbset_2001",
+    "ad_group_name": "Broad_Audience_18-35",
+    "impressions": 41567,
+    "clicks": 823,
+    "cost": 118.9,
+    "conversions": 12,
+    "conversion_value": 0.0,
+    "video_views": 7456,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-21",
+    "platform": "Facebook",
+    "campaign_id": "fb_1002",
+    "campaign_name": "Conversions_Retargeting",
+    "ad_group_id": "fbset_2002",
+    "ad_group_name": "Cart_Abandoners",
+    "impressions": 10234,
+    "clicks": 467,
+    "cost": 178.4,
+    "conversions": 30,
+    "conversion_value": 0.0,
+    "video_views": 945,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-21",
+    "platform": "Facebook",
+    "campaign_id": "fb_1003",
+    "campaign_name": "Traffic_Drive_Jan",
+    "ad_group_id": "fbset_2003",
+    "ad_group_name": "Lookalike_Purchasers",
+    "impressions": 32890,
+    "clicks": 1178,
+    "cost": 171.2,
+    "conversions": 22,
+    "conversion_value": 0.0,
+    "video_views": 3789,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-21",
+    "platform": "Facebook",
+    "campaign_id": "fb_1004",
+    "campaign_name": "Video_Views_Campaign",
+    "ad_group_id": "fbset_2004",
+    "ad_group_name": "Video_Enthusiasts",
+    "impressions": 62345,
+    "clicks": 223,
+    "cost": 76.3,
+    "conversions": 4,
+    "conversion_value": 0.0,
+    "video_views": 41234,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-22",
+    "platform": "Facebook",
+    "campaign_id": "fb_1001",
+    "campaign_name": "Brand_Awareness_Q1",
+    "ad_group_id": "fbset_2001",
+    "ad_group_name": "Broad_Audience_18-35",
+    "impressions": 45234,
+    "clicks": 912,
+    "cost": 129.8,
+    "conversions": 14,
+    "conversion_value": 0.0,
+    "video_views": 8234,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-22",
+    "platform": "Facebook",
+    "campaign_id": "fb_1002",
+    "campaign_name": "Conversions_Retargeting",
+    "ad_group_id": "fbset_2002",
+    "ad_group_name": "Cart_Abandoners",
+    "impressions": 12456,
+    "clicks": 567,
+    "cost": 209.6,
+    "conversions": 36,
+    "conversion_value": 0.0,
+    "video_views": 1234,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-22",
+    "platform": "Facebook",
+    "campaign_id": "fb_1003",
+    "campaign_name": "Traffic_Drive_Jan",
+    "ad_group_id": "fbset_2003",
+    "ad_group_name": "Lookalike_Purchasers",
+    "impressions": 35123,
+    "clicks": 1267,
+    "cost": 194.5,
+    "conversions": 26,
+    "conversion_value": 0.0,
+    "video_views": 4345,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-22",
+    "platform": "Facebook",
+    "campaign_id": "fb_1004",
+    "campaign_name": "Video_Views_Campaign",
+    "ad_group_id": "fbset_2004",
+    "ad_group_name": "Video_Enthusiasts",
+    "impressions": 66789,
+    "clicks": 245,
+    "cost": 84.7,
+    "conversions": 5,
+    "conversion_value": 0.0,
+    "video_views": 44567,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-23",
+    "platform": "Facebook",
+    "campaign_id": "fb_1001",
+    "campaign_name": "Brand_Awareness_Q1",
+    "ad_group_id": "fbset_2001",
+    "ad_group_name": "Broad_Audience_18-35",
+    "impressions": 48567,
+    "clicks": 989,
+    "cost": 140.3,
+    "conversions": 15,
+    "conversion_value": 0.0,
+    "video_views": 8945,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-23",
+    "platform": "Facebook",
+    "campaign_id": "fb_1002",
+    "campaign_name": "Conversions_Retargeting",
+    "ad_group_id": "fbset_2002",
+    "ad_group_name": "Cart_Abandoners",
+    "impressions": 13789,
+    "clicks": 623,
+    "cost": 229.8,
+    "conversions": 38,
+    "conversion_value": 0.0,
+    "video_views": 1489,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-23",
+    "platform": "Facebook",
+    "campaign_id": "fb_1003",
+    "campaign_name": "Traffic_Drive_Jan",
+    "ad_group_id": "fbset_2003",
+    "ad_group_name": "Lookalike_Purchasers",
+    "impressions": 37456,
+    "clicks": 1389,
+    "cost": 213.4,
+    "conversions": 29,
+    "conversion_value": 0.0,
+    "video_views": 4890,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-23",
+    "platform": "Facebook",
+    "campaign_id": "fb_1004",
+    "campaign_name": "Video_Views_Campaign",
+    "ad_group_id": "fbset_2004",
+    "ad_group_name": "Video_Enthusiasts",
+    "impressions": 71234,
+    "clicks": 256,
+    "cost": 90.5,
+    "conversions": 6,
+    "conversion_value": 0.0,
+    "video_views": 48123,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-24",
+    "platform": "Facebook",
+    "campaign_id": "fb_1001",
+    "campaign_name": "Brand_Awareness_Q1",
+    "ad_group_id": "fbset_2001",
+    "ad_group_name": "Broad_Audience_18-35",
+    "impressions": 51234,
+    "clicks": 1067,
+    "cost": 149.7,
+    "conversions": 17,
+    "conversion_value": 0.0,
+    "video_views": 9234,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-24",
+    "platform": "Facebook",
+    "campaign_id": "fb_1002",
+    "campaign_name": "Conversions_Retargeting",
+    "ad_group_id": "fbset_2002",
+    "ad_group_name": "Cart_Abandoners",
+    "impressions": 14890,
+    "clicks": 712,
+    "cost": 251.6,
+    "conversions": 43,
+    "conversion_value": 0.0,
+    "video_views": 1578,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-24",
+    "platform": "Facebook",
+    "campaign_id": "fb_1003",
+    "campaign_name": "Traffic_Drive_Jan",
+    "ad_group_id": "fbset_2003",
+    "ad_group_name": "Lookalike_Purchasers",
+    "impressions": 39234,
+    "clicks": 1489,
+    "cost": 227.9,
+    "conversions": 32,
+    "conversion_value": 0.0,
+    "video_views": 5234,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-24",
+    "platform": "Facebook",
+    "campaign_id": "fb_1004",
+    "campaign_name": "Video_Views_Campaign",
+    "ad_group_id": "fbset_2004",
+    "ad_group_name": "Video_Enthusiasts",
+    "impressions": 74567,
+    "clicks": 267,
+    "cost": 95.8,
+    "conversions": 7,
+    "conversion_value": 0.0,
+    "video_views": 50234,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-25",
+    "platform": "Facebook",
+    "campaign_id": "fb_1001",
+    "campaign_name": "Brand_Awareness_Q1",
+    "ad_group_id": "fbset_2001",
+    "ad_group_name": "Broad_Audience_18-35",
+    "impressions": 52789,
+    "clicks": 1123,
+    "cost": 156.4,
+    "conversions": 18,
+    "conversion_value": 0.0,
+    "video_views": 9567,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-25",
+    "platform": "Facebook",
+    "campaign_id": "fb_1002",
+    "campaign_name": "Conversions_Retargeting",
+    "ad_group_id": "fbset_2002",
+    "ad_group_name": "Cart_Abandoners",
+    "impressions": 15678,
+    "clicks": 756,
+    "cost": 268.9,
+    "conversions": 47,
+    "conversion_value": 0.0,
+    "video_views": 1678,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-25",
+    "platform": "Facebook",
+    "campaign_id": "fb_1003",
+    "campaign_name": "Traffic_Drive_Jan",
+    "ad_group_id": "fbset_2003",
+    "ad_group_name": "Lookalike_Purchasers",
+    "impressions": 40567,
+    "clicks": 1567,
+    "cost": 238.6,
+    "conversions": 34,
+    "conversion_value": 0.0,
+    "video_views": 5456,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-25",
+    "platform": "Facebook",
+    "campaign_id": "fb_1004",
+    "campaign_name": "Video_Views_Campaign",
+    "ad_group_id": "fbset_2004",
+    "ad_group_name": "Video_Enthusiasts",
+    "impressions": 76890,
+    "clicks": 278,
+    "cost": 99.2,
+    "conversions": 8,
+    "conversion_value": 0.0,
+    "video_views": 51567,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-26",
+    "platform": "Facebook",
+    "campaign_id": "fb_1001",
+    "campaign_name": "Brand_Awareness_Q1",
+    "ad_group_id": "fbset_2001",
+    "ad_group_name": "Broad_Audience_18-35",
+    "impressions": 50123,
+    "clicks": 1034,
+    "cost": 147.5,
+    "conversions": 17,
+    "conversion_value": 0.0,
+    "video_views": 9123,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-26",
+    "platform": "Facebook",
+    "campaign_id": "fb_1002",
+    "campaign_name": "Conversions_Retargeting",
+    "ad_group_id": "fbset_2002",
+    "ad_group_name": "Cart_Abandoners",
+    "impressions": 14234,
+    "clicks": 689,
+    "cost": 254.7,
+    "conversions": 44,
+    "conversion_value": 0.0,
+    "video_views": 1456,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-26",
+    "platform": "Facebook",
+    "campaign_id": "fb_1003",
+    "campaign_name": "Traffic_Drive_Jan",
+    "ad_group_id": "fbset_2003",
+    "ad_group_name": "Lookalike_Purchasers",
+    "impressions": 38890,
+    "clicks": 1445,
+    "cost": 231.2,
+    "conversions": 32,
+    "conversion_value": 0.0,
+    "video_views": 5123,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-26",
+    "platform": "Facebook",
+    "campaign_id": "fb_1004",
+    "campaign_name": "Video_Views_Campaign",
+    "ad_group_id": "fbset_2004",
+    "ad_group_name": "Video_Enthusiasts",
+    "impressions": 73456,
+    "clicks": 261,
+    "cost": 94.6,
+    "conversions": 7,
+    "conversion_value": 0.0,
+    "video_views": 49234,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-27",
+    "platform": "Facebook",
+    "campaign_id": "fb_1001",
+    "campaign_name": "Brand_Awareness_Q1",
+    "ad_group_id": "fbset_2001",
+    "ad_group_name": "Broad_Audience_18-35",
+    "impressions": 46234,
+    "clicks": 934,
+    "cost": 133.8,
+    "conversions": 15,
+    "conversion_value": 0.0,
+    "video_views": 8456,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-27",
+    "platform": "Facebook",
+    "campaign_id": "fb_1002",
+    "campaign_name": "Conversions_Retargeting",
+    "ad_group_id": "fbset_2002",
+    "ad_group_name": "Cart_Abandoners",
+    "impressions": 12567,
+    "clicks": 567,
+    "cost": 209.4,
+    "conversions": 36,
+    "conversion_value": 0.0,
+    "video_views": 1267,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-27",
+    "platform": "Facebook",
+    "campaign_id": "fb_1003",
+    "campaign_name": "Traffic_Drive_Jan",
+    "ad_group_id": "fbset_2003",
+    "ad_group_name": "Lookalike_Purchasers",
+    "impressions": 35890,
+    "clicks": 1289,
+    "cost": 197.8,
+    "conversions": 27,
+    "conversion_value": 0.0,
+    "video_views": 4567,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-27",
+    "platform": "Facebook",
+    "campaign_id": "fb_1004",
+    "campaign_name": "Video_Views_Campaign",
+    "ad_group_id": "fbset_2004",
+    "ad_group_name": "Video_Enthusiasts",
+    "impressions": 68234,
+    "clicks": 245,
+    "cost": 85.9,
+    "conversions": 5,
+    "conversion_value": 0.0,
+    "video_views": 45678,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-28",
+    "platform": "Facebook",
+    "campaign_id": "fb_1001",
+    "campaign_name": "Brand_Awareness_Q1",
+    "ad_group_id": "fbset_2001",
+    "ad_group_name": "Broad_Audience_18-35",
+    "impressions": 44567,
+    "clicks": 890,
+    "cost": 127.6,
+    "conversions": 13,
+    "conversion_value": 0.0,
+    "video_views": 8123,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-28",
+    "platform": "Facebook",
+    "campaign_id": "fb_1002",
+    "campaign_name": "Conversions_Retargeting",
+    "ad_group_id": "fbset_2002",
+    "ad_group_name": "Cart_Abandoners",
+    "impressions": 11456,
+    "clicks": 523,
+    "cost": 192.3,
+    "conversions": 33,
+    "conversion_value": 0.0,
+    "video_views": 1089,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-28",
+    "platform": "Facebook",
+    "campaign_id": "fb_1003",
+    "campaign_name": "Traffic_Drive_Jan",
+    "ad_group_id": "fbset_2003",
+    "ad_group_name": "Lookalike_Purchasers",
+    "impressions": 33567,
+    "clicks": 1203,
+    "cost": 184.5,
+    "conversions": 25,
+    "conversion_value": 0.0,
+    "video_views": 4123,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-28",
+    "platform": "Facebook",
+    "campaign_id": "fb_1004",
+    "campaign_name": "Video_Views_Campaign",
+    "ad_group_id": "fbset_2004",
+    "ad_group_name": "Video_Enthusiasts",
+    "impressions": 65789,
+    "clicks": 234,
+    "cost": 80.4,
+    "conversions": 4,
+    "conversion_value": 0.0,
+    "video_views": 43890,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-29",
+    "platform": "Facebook",
+    "campaign_id": "fb_1001",
+    "campaign_name": "Brand_Awareness_Q1",
+    "ad_group_id": "fbset_2001",
+    "ad_group_name": "Broad_Audience_18-35",
+    "impressions": 47890,
+    "clicks": 967,
+    "cost": 138.4,
+    "conversions": 15,
+    "conversion_value": 0.0,
+    "video_views": 8789,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-29",
+    "platform": "Facebook",
+    "campaign_id": "fb_1002",
+    "campaign_name": "Conversions_Retargeting",
+    "ad_group_id": "fbset_2002",
+    "ad_group_name": "Cart_Abandoners",
+    "impressions": 13234,
+    "clicks": 612,
+    "cost": 226.5,
+    "conversions": 39,
+    "conversion_value": 0.0,
+    "video_views": 1345,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-29",
+    "platform": "Facebook",
+    "campaign_id": "fb_1003",
+    "campaign_name": "Traffic_Drive_Jan",
+    "ad_group_id": "fbset_2003",
+    "ad_group_name": "Lookalike_Purchasers",
+    "impressions": 36234,
+    "clicks": 1334,
+    "cost": 203.7,
+    "conversions": 28,
+    "conversion_value": 0.0,
+    "video_views": 4678,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-29",
+    "platform": "Facebook",
+    "campaign_id": "fb_1004",
+    "campaign_name": "Video_Views_Campaign",
+    "ad_group_id": "fbset_2004",
+    "ad_group_name": "Video_Enthusiasts",
+    "impressions": 69567,
+    "clicks": 253,
+    "cost": 88.7,
+    "conversions": 6,
+    "conversion_value": 0.0,
+    "video_views": 46890,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-30",
+    "platform": "Facebook",
+    "campaign_id": "fb_1001",
+    "campaign_name": "Brand_Awareness_Q1",
+    "ad_group_id": "fbset_2001",
+    "ad_group_name": "Broad_Audience_18-35",
+    "impressions": 49234,
+    "clicks": 1001,
+    "cost": 142.8,
+    "conversions": 16,
+    "conversion_value": 0.0,
+    "video_views": 9012,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-30",
+    "platform": "Facebook",
+    "campaign_id": "fb_1002",
+    "campaign_name": "Conversions_Retargeting",
+    "ad_group_id": "fbset_2002",
+    "ad_group_name": "Cart_Abandoners",
+    "impressions": 14123,
+    "clicks": 645,
+    "cost": 236.9,
+    "conversions": 41,
+    "conversion_value": 0.0,
+    "video_views": 1423,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-30",
+    "platform": "Facebook",
+    "campaign_id": "fb_1003",
+    "campaign_name": "Traffic_Drive_Jan",
+    "ad_group_id": "fbset_2003",
+    "ad_group_name": "Lookalike_Purchasers",
+    "impressions": 37890,
+    "clicks": 1412,
+    "cost": 216.5,
+    "conversions": 30,
+    "conversion_value": 0.0,
+    "video_views": 4956,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-30",
+    "platform": "Facebook",
+    "campaign_id": "fb_1004",
+    "campaign_name": "Video_Views_Campaign",
+    "ad_group_id": "fbset_2004",
+    "ad_group_name": "Video_Enthusiasts",
+    "impressions": 72123,
+    "clicks": 261,
+    "cost": 91.3,
+    "conversions": 7,
+    "conversion_value": 0.0,
+    "video_views": 48567,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-01",
+    "platform": "Google",
+    "campaign_id": "g_5001",
+    "campaign_name": "Search_Brand_Terms",
+    "ad_group_id": "gad_6001",
+    "ad_group_name": "Brand_Exact",
+    "impressions": 23456,
+    "clicks": 1234,
+    "cost": 234.5,
+    "conversions": 45,
+    "conversion_value": 2250.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-01",
+    "platform": "Google",
+    "campaign_id": "g_5002",
+    "campaign_name": "Search_Generic_Terms",
+    "ad_group_id": "gad_6002",
+    "ad_group_name": "Product_Broad",
+    "impressions": 45678,
+    "clicks": 890,
+    "cost": 567.8,
+    "conversions": 23,
+    "conversion_value": 1150.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-01",
+    "platform": "Google",
+    "campaign_id": "g_5003",
+    "campaign_name": "Shopping_All_Products",
+    "ad_group_id": "gad_6003",
+    "ad_group_name": "Best_Sellers",
+    "impressions": 67890,
+    "clicks": 2345,
+    "cost": 423.6,
+    "conversions": 67,
+    "conversion_value": 3350.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-02",
+    "platform": "Google",
+    "campaign_id": "g_5001",
+    "campaign_name": "Search_Brand_Terms",
+    "ad_group_id": "gad_6001",
+    "ad_group_name": "Brand_Exact",
+    "impressions": 24567,
+    "clicks": 1289,
+    "cost": 245.6,
+    "conversions": 48,
+    "conversion_value": 2400.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-02",
+    "platform": "Google",
+    "campaign_id": "g_5002",
+    "campaign_name": "Search_Generic_Terms",
+    "ad_group_id": "gad_6002",
+    "ad_group_name": "Product_Broad",
+    "impressions": 43234,
+    "clicks": 823,
+    "cost": 534.2,
+    "conversions": 21,
+    "conversion_value": 1050.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-02",
+    "platform": "Google",
+    "campaign_id": "g_5003",
+    "campaign_name": "Shopping_All_Products",
+    "ad_group_id": "gad_6003",
+    "ad_group_name": "Best_Sellers",
+    "impressions": 71234,
+    "clicks": 2456,
+    "cost": 445.8,
+    "conversions": 71,
+    "conversion_value": 3550.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-03",
+    "platform": "Google",
+    "campaign_id": "g_5001",
+    "campaign_name": "Search_Brand_Terms",
+    "ad_group_id": "gad_6001",
+    "ad_group_name": "Brand_Exact",
+    "impressions": 22345,
+    "clicks": 1123,
+    "cost": 213.4,
+    "conversions": 42,
+    "conversion_value": 2100.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-03",
+    "platform": "Google",
+    "campaign_id": "g_5002",
+    "campaign_name": "Search_Generic_Terms",
+    "ad_group_id": "gad_6002",
+    "ad_group_name": "Product_Broad",
+    "impressions": 47890,
+    "clicks": 967,
+    "cost": 623.5,
+    "conversions": 25,
+    "conversion_value": 1250.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-03",
+    "platform": "Google",
+    "campaign_id": "g_5004",
+    "campaign_name": "Display_Remarketing",
+    "ad_group_id": "gad_6004",
+    "ad_group_name": "Cart_Abandoners",
+    "impressions": 123456,
+    "clicks": 456,
+    "cost": 123.4,
+    "conversions": 12,
+    "conversion_value": 600.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-04",
+    "platform": "Google",
+    "campaign_id": "g_5001",
+    "campaign_name": "Search_Brand_Terms",
+    "ad_group_id": "gad_6001",
+    "ad_group_name": "Brand_Exact",
+    "impressions": 25678,
+    "clicks": 1345,
+    "cost": 256.7,
+    "conversions": 50,
+    "conversion_value": 2500.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-04",
+    "platform": "Google",
+    "campaign_id": "g_5003",
+    "campaign_name": "Shopping_All_Products",
+    "ad_group_id": "gad_6003",
+    "ad_group_name": "Best_Sellers",
+    "impressions": 69456,
+    "clicks": 2234,
+    "cost": 412.3,
+    "conversions": 65,
+    "conversion_value": 3250.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-04",
+    "platform": "Google",
+    "campaign_id": "g_5004",
+    "campaign_name": "Display_Remarketing",
+    "ad_group_id": "gad_6004",
+    "ad_group_name": "Cart_Abandoners",
+    "impressions": 134567,
+    "clicks": 489,
+    "cost": 134.5,
+    "conversions": 14,
+    "conversion_value": 700.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-05",
+    "platform": "Google",
+    "campaign_id": "g_5001",
+    "campaign_name": "Search_Brand_Terms",
+    "ad_group_id": "gad_6001",
+    "ad_group_name": "Brand_Exact",
+    "impressions": 23890,
+    "clicks": 1234,
+    "cost": 234.9,
+    "conversions": 46,
+    "conversion_value": 2300.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-05",
+    "platform": "Google",
+    "campaign_id": "g_5002",
+    "campaign_name": "Search_Generic_Terms",
+    "ad_group_id": "gad_6002",
+    "ad_group_name": "Product_Broad",
+    "impressions": 46234,
+    "clicks": 912,
+    "cost": 589.3,
+    "conversions": 24,
+    "conversion_value": 1200.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-05",
+    "platform": "Google",
+    "campaign_id": "g_5004",
+    "campaign_name": "Display_Remarketing",
+    "ad_group_id": "gad_6004",
+    "ad_group_name": "Cart_Abandoners",
+    "impressions": 128901,
+    "clicks": 467,
+    "cost": 128.9,
+    "conversions": 13,
+    "conversion_value": 650.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-06",
+    "platform": "Google",
+    "campaign_id": "g_5001",
+    "campaign_name": "Search_Brand_Terms",
+    "ad_group_id": "gad_6001",
+    "ad_group_name": "Brand_Exact",
+    "impressions": 24234,
+    "clicks": 1267,
+    "cost": 241.2,
+    "conversions": 47,
+    "conversion_value": 2350.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-06",
+    "platform": "Google",
+    "campaign_id": "g_5003",
+    "campaign_name": "Shopping_All_Products",
+    "ad_group_id": "gad_6003",
+    "ad_group_name": "Best_Sellers",
+    "impressions": 72345,
+    "clicks": 2378,
+    "cost": 432.9,
+    "conversions": 69,
+    "conversion_value": 3450.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-06",
+    "platform": "Google",
+    "campaign_id": "g_5004",
+    "campaign_name": "Display_Remarketing",
+    "ad_group_id": "gad_6004",
+    "ad_group_name": "Cart_Abandoners",
+    "impressions": 131234,
+    "clicks": 478,
+    "cost": 132.4,
+    "conversions": 13,
+    "conversion_value": 650.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-07",
+    "platform": "Google",
+    "campaign_id": "g_5001",
+    "campaign_name": "Search_Brand_Terms",
+    "ad_group_id": "gad_6001",
+    "ad_group_name": "Brand_Exact",
+    "impressions": 26789,
+    "clicks": 1456,
+    "cost": 278.9,
+    "conversions": 54,
+    "conversion_value": 2700.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-07",
+    "platform": "Google",
+    "campaign_id": "g_5002",
+    "campaign_name": "Search_Generic_Terms",
+    "ad_group_id": "gad_6002",
+    "ad_group_name": "Product_Broad",
+    "impressions": 44567,
+    "clicks": 878,
+    "cost": 567.2,
+    "conversions": 22,
+    "conversion_value": 1100.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-07",
+    "platform": "Google",
+    "campaign_id": "g_5003",
+    "campaign_name": "Shopping_All_Products",
+    "ad_group_id": "gad_6003",
+    "ad_group_name": "Best_Sellers",
+    "impressions": 70234,
+    "clicks": 2289,
+    "cost": 419.5,
+    "conversions": 66,
+    "conversion_value": 3300.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-08",
+    "platform": "Google",
+    "campaign_id": "g_5001",
+    "campaign_name": "Search_Brand_Terms",
+    "ad_group_id": "gad_6001",
+    "ad_group_name": "Brand_Exact",
+    "impressions": 22567,
+    "clicks": 1134,
+    "cost": 216.8,
+    "conversions": 43,
+    "conversion_value": 2150.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-08",
+    "platform": "Google",
+    "campaign_id": "g_5002",
+    "campaign_name": "Search_Generic_Terms",
+    "ad_group_id": "gad_6002",
+    "ad_group_name": "Product_Broad",
+    "impressions": 48234,
+    "clicks": 989,
+    "cost": 634.7,
+    "conversions": 26,
+    "conversion_value": 1300.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-08",
+    "platform": "Google",
+    "campaign_id": "g_5004",
+    "campaign_name": "Display_Remarketing",
+    "ad_group_id": "gad_6004",
+    "ad_group_name": "Cart_Abandoners",
+    "impressions": 125678,
+    "clicks": 445,
+    "cost": 121.3,
+    "conversions": 11,
+    "conversion_value": 550.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-09",
+    "platform": "Google",
+    "campaign_id": "g_5001",
+    "campaign_name": "Search_Brand_Terms",
+    "ad_group_id": "gad_6001",
+    "ad_group_name": "Brand_Exact",
+    "impressions": 25234,
+    "clicks": 1312,
+    "cost": 250.3,
+    "conversions": 49,
+    "conversion_value": 2450.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-09",
+    "platform": "Google",
+    "campaign_id": "g_5003",
+    "campaign_name": "Shopping_All_Products",
+    "ad_group_id": "gad_6003",
+    "ad_group_name": "Best_Sellers",
+    "impressions": 73456,
+    "clicks": 2423,
+    "cost": 441.8,
+    "conversions": 70,
+    "conversion_value": 3500.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-09",
+    "platform": "Google",
+    "campaign_id": "g_5004",
+    "campaign_name": "Display_Remarketing",
+    "ad_group_id": "gad_6004",
+    "ad_group_name": "Cart_Abandoners",
+    "impressions": 129345,
+    "clicks": 456,
+    "cost": 125.6,
+    "conversions": 12,
+    "conversion_value": 600.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-10",
+    "platform": "Google",
+    "campaign_id": "g_5001",
+    "campaign_name": "Search_Brand_Terms",
+    "ad_group_id": "gad_6001",
+    "ad_group_name": "Brand_Exact",
+    "impressions": 24678,
+    "clicks": 1289,
+    "cost": 245.9,
+    "conversions": 48,
+    "conversion_value": 2400.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-10",
+    "platform": "Google",
+    "campaign_id": "g_5002",
+    "campaign_name": "Search_Generic_Terms",
+    "ad_group_id": "gad_6002",
+    "ad_group_name": "Product_Broad",
+    "impressions": 45234,
+    "clicks": 901,
+    "cost": 578.9,
+    "conversions": 23,
+    "conversion_value": 1150.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-10",
+    "platform": "Google",
+    "campaign_id": "g_5003",
+    "campaign_name": "Shopping_All_Products",
+    "ad_group_id": "gad_6003",
+    "ad_group_name": "Best_Sellers",
+    "impressions": 68901,
+    "clicks": 2267,
+    "cost": 414.2,
+    "conversions": 64,
+    "conversion_value": 3200.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-11",
+    "platform": "Google",
+    "campaign_id": "g_5001",
+    "campaign_name": "Search_Brand_Terms",
+    "ad_group_id": "gad_6001",
+    "ad_group_name": "Brand_Exact",
+    "impressions": 26234,
+    "clicks": 1378,
+    "cost": 263.4,
+    "conversions": 52,
+    "conversion_value": 2600.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-11",
+    "platform": "Google",
+    "campaign_id": "g_5002",
+    "campaign_name": "Search_Generic_Terms",
+    "ad_group_id": "gad_6002",
+    "ad_group_name": "Product_Broad",
+    "impressions": 47890,
+    "clicks": 934,
+    "cost": 612.5,
+    "conversions": 26,
+    "conversion_value": 1300.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-11",
+    "platform": "Google",
+    "campaign_id": "g_5003",
+    "campaign_name": "Shopping_All_Products",
+    "ad_group_id": "gad_6003",
+    "ad_group_name": "Best_Sellers",
+    "impressions": 71234,
+    "clicks": 2456,
+    "cost": 445.8,
+    "conversions": 71,
+    "conversion_value": 3550.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-11",
+    "platform": "Google",
+    "campaign_id": "g_5004",
+    "campaign_name": "Display_Remarketing",
+    "ad_group_id": "gad_6004",
+    "ad_group_name": "Cart_Abandoners",
+    "impressions": 136789,
+    "clicks": 512,
+    "cost": 142.3,
+    "conversions": 15,
+    "conversion_value": 750.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-12",
+    "platform": "Google",
+    "campaign_id": "g_5001",
+    "campaign_name": "Search_Brand_Terms",
+    "ad_group_id": "gad_6001",
+    "ad_group_name": "Brand_Exact",
+    "impressions": 25123,
+    "clicks": 1312,
+    "cost": 250.4,
+    "conversions": 49,
+    "conversion_value": 2450.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-12",
+    "platform": "Google",
+    "campaign_id": "g_5002",
+    "campaign_name": "Search_Generic_Terms",
+    "ad_group_id": "gad_6002",
+    "ad_group_name": "Product_Broad",
+    "impressions": 46567,
+    "clicks": 912,
+    "cost": 596.7,
+    "conversions": 24,
+    "conversion_value": 1200.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-12",
+    "platform": "Google",
+    "campaign_id": "g_5003",
+    "campaign_name": "Shopping_All_Products",
+    "ad_group_id": "gad_6003",
+    "ad_group_name": "Best_Sellers",
+    "impressions": 69890,
+    "clicks": 2334,
+    "cost": 428.9,
+    "conversions": 66,
+    "conversion_value": 3300.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-12",
+    "platform": "Google",
+    "campaign_id": "g_5004",
+    "campaign_name": "Display_Remarketing",
+    "ad_group_id": "gad_6004",
+    "ad_group_name": "Cart_Abandoners",
+    "impressions": 133456,
+    "clicks": 489,
+    "cost": 131.2,
+    "conversions": 14,
+    "conversion_value": 700.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-13",
+    "platform": "Google",
+    "campaign_id": "g_5001",
+    "campaign_name": "Search_Brand_Terms",
+    "ad_group_id": "gad_6001",
+    "ad_group_name": "Brand_Exact",
+    "impressions": 22456,
+    "clicks": 1156,
+    "cost": 220.4,
+    "conversions": 43,
+    "conversion_value": 2150.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-13",
+    "platform": "Google",
+    "campaign_id": "g_5002",
+    "campaign_name": "Search_Generic_Terms",
+    "ad_group_id": "gad_6002",
+    "ad_group_name": "Product_Broad",
+    "impressions": 41234,
+    "clicks": 823,
+    "cost": 528.9,
+    "conversions": 21,
+    "conversion_value": 1050.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-13",
+    "platform": "Google",
+    "campaign_id": "g_5003",
+    "campaign_name": "Shopping_All_Products",
+    "ad_group_id": "gad_6003",
+    "ad_group_name": "Best_Sellers",
+    "impressions": 63456,
+    "clicks": 2089,
+    "cost": 382.6,
+    "conversions": 60,
+    "conversion_value": 3000.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-13",
+    "platform": "Google",
+    "campaign_id": "g_5004",
+    "campaign_name": "Display_Remarketing",
+    "ad_group_id": "gad_6004",
+    "ad_group_name": "Cart_Abandoners",
+    "impressions": 119234,
+    "clicks": 434,
+    "cost": 116.8,
+    "conversions": 12,
+    "conversion_value": 600.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-14",
+    "platform": "Google",
+    "campaign_id": "g_5001",
+    "campaign_name": "Search_Brand_Terms",
+    "ad_group_id": "gad_6001",
+    "ad_group_name": "Brand_Exact",
+    "impressions": 21234,
+    "clicks": 1089,
+    "cost": 207.8,
+    "conversions": 41,
+    "conversion_value": 2050.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-14",
+    "platform": "Google",
+    "campaign_id": "g_5002",
+    "campaign_name": "Search_Generic_Terms",
+    "ad_group_id": "gad_6002",
+    "ad_group_name": "Product_Broad",
+    "impressions": 39567,
+    "clicks": 789,
+    "cost": 507.4,
+    "conversions": 19,
+    "conversion_value": 950.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-14",
+    "platform": "Google",
+    "campaign_id": "g_5003",
+    "campaign_name": "Shopping_All_Products",
+    "ad_group_id": "gad_6003",
+    "ad_group_name": "Best_Sellers",
+    "impressions": 61890,
+    "clicks": 2012,
+    "cost": 369.3,
+    "conversions": 58,
+    "conversion_value": 2900.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-14",
+    "platform": "Google",
+    "campaign_id": "g_5004",
+    "campaign_name": "Display_Remarketing",
+    "ad_group_id": "gad_6004",
+    "ad_group_name": "Cart_Abandoners",
+    "impressions": 115678,
+    "clicks": 412,
+    "cost": 113.4,
+    "conversions": 11,
+    "conversion_value": 550.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-15",
+    "platform": "Google",
+    "campaign_id": "g_5001",
+    "campaign_name": "Search_Brand_Terms",
+    "ad_group_id": "gad_6001",
+    "ad_group_name": "Brand_Exact",
+    "impressions": 23890,
+    "clicks": 1234,
+    "cost": 235.6,
+    "conversions": 46,
+    "conversion_value": 2300.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-15",
+    "platform": "Google",
+    "campaign_id": "g_5002",
+    "campaign_name": "Search_Generic_Terms",
+    "ad_group_id": "gad_6002",
+    "ad_group_name": "Product_Broad",
+    "impressions": 43789,
+    "clicks": 856,
+    "cost": 560.9,
+    "conversions": 22,
+    "conversion_value": 1100.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-15",
+    "platform": "Google",
+    "campaign_id": "g_5003",
+    "campaign_name": "Shopping_All_Products",
+    "ad_group_id": "gad_6003",
+    "ad_group_name": "Best_Sellers",
+    "impressions": 67234,
+    "clicks": 2234,
+    "cost": 411.7,
+    "conversions": 65,
+    "conversion_value": 3250.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-15",
+    "platform": "Google",
+    "campaign_id": "g_5004",
+    "campaign_name": "Display_Remarketing",
+    "ad_group_id": "gad_6004",
+    "ad_group_name": "Cart_Abandoners",
+    "impressions": 128901,
+    "clicks": 467,
+    "cost": 126.7,
+    "conversions": 13,
+    "conversion_value": 650.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-16",
+    "platform": "Google",
+    "campaign_id": "g_5001",
+    "campaign_name": "Search_Brand_Terms",
+    "ad_group_id": "gad_6001",
+    "ad_group_name": "Brand_Exact",
+    "impressions": 25456,
+    "clicks": 1345,
+    "cost": 257.3,
+    "conversions": 51,
+    "conversion_value": 2550.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-16",
+    "platform": "Google",
+    "campaign_id": "g_5002",
+    "campaign_name": "Search_Generic_Terms",
+    "ad_group_id": "gad_6002",
+    "ad_group_name": "Product_Broad",
+    "impressions": 45678,
+    "clicks": 901,
+    "cost": 584.5,
+    "conversions": 24,
+    "conversion_value": 1200.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-16",
+    "platform": "Google",
+    "campaign_id": "g_5003",
+    "campaign_name": "Shopping_All_Products",
+    "ad_group_id": "gad_6003",
+    "ad_group_name": "Best_Sellers",
+    "impressions": 70123,
+    "clicks": 2378,
+    "cost": 435.8,
+    "conversions": 69,
+    "conversion_value": 3450.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-16",
+    "platform": "Google",
+    "campaign_id": "g_5004",
+    "campaign_name": "Display_Remarketing",
+    "ad_group_id": "gad_6004",
+    "ad_group_name": "Cart_Abandoners",
+    "impressions": 132567,
+    "clicks": 489,
+    "cost": 130.5,
+    "conversions": 14,
+    "conversion_value": 700.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-17",
+    "platform": "Google",
+    "campaign_id": "g_5001",
+    "campaign_name": "Search_Brand_Terms",
+    "ad_group_id": "gad_6001",
+    "ad_group_name": "Brand_Exact",
+    "impressions": 26789,
+    "clicks": 1456,
+    "cost": 278.9,
+    "conversions": 54,
+    "conversion_value": 2700.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-17",
+    "platform": "Google",
+    "campaign_id": "g_5002",
+    "campaign_name": "Search_Generic_Terms",
+    "ad_group_id": "gad_6002",
+    "ad_group_name": "Product_Broad",
+    "impressions": 47234,
+    "clicks": 967,
+    "cost": 605.6,
+    "conversions": 25,
+    "conversion_value": 1250.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-17",
+    "platform": "Google",
+    "campaign_id": "g_5003",
+    "campaign_name": "Shopping_All_Products",
+    "ad_group_id": "gad_6003",
+    "ad_group_name": "Best_Sellers",
+    "impressions": 72456,
+    "clicks": 2489,
+    "cost": 450.7,
+    "conversions": 72,
+    "conversion_value": 3600.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-17",
+    "platform": "Google",
+    "campaign_id": "g_5004",
+    "campaign_name": "Display_Remarketing",
+    "ad_group_id": "gad_6004",
+    "ad_group_name": "Cart_Abandoners",
+    "impressions": 138901,
+    "clicks": 534,
+    "cost": 136.4,
+    "conversions": 15,
+    "conversion_value": 750.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-18",
+    "platform": "Google",
+    "campaign_id": "g_5001",
+    "campaign_name": "Search_Brand_Terms",
+    "ad_group_id": "gad_6001",
+    "ad_group_name": "Brand_Exact",
+    "impressions": 25789,
+    "clicks": 1389,
+    "cost": 265.2,
+    "conversions": 52,
+    "conversion_value": 2600.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-18",
+    "platform": "Google",
+    "campaign_id": "g_5002",
+    "campaign_name": "Search_Generic_Terms",
+    "ad_group_id": "gad_6002",
+    "ad_group_name": "Product_Broad",
+    "impressions": 46123,
+    "clicks": 923,
+    "cost": 590.3,
+    "conversions": 24,
+    "conversion_value": 1200.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-18",
+    "platform": "Google",
+    "campaign_id": "g_5003",
+    "campaign_name": "Shopping_All_Products",
+    "ad_group_id": "gad_6003",
+    "ad_group_name": "Best_Sellers",
+    "impressions": 71567,
+    "clicks": 2412,
+    "cost": 442.3,
+    "conversions": 70,
+    "conversion_value": 3500.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-18",
+    "platform": "Google",
+    "campaign_id": "g_5004",
+    "campaign_name": "Display_Remarketing",
+    "ad_group_id": "gad_6004",
+    "ad_group_name": "Cart_Abandoners",
+    "impressions": 135234,
+    "clicks": 501,
+    "cost": 133.6,
+    "conversions": 14,
+    "conversion_value": 700.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-19",
+    "platform": "Google",
+    "campaign_id": "g_5001",
+    "campaign_name": "Search_Brand_Terms",
+    "ad_group_id": "gad_6001",
+    "ad_group_name": "Brand_Exact",
+    "impressions": 24567,
+    "clicks": 1289,
+    "cost": 246.8,
+    "conversions": 48,
+    "conversion_value": 2400.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-19",
+    "platform": "Google",
+    "campaign_id": "g_5002",
+    "campaign_name": "Search_Generic_Terms",
+    "ad_group_id": "gad_6002",
+    "ad_group_name": "Product_Broad",
+    "impressions": 44890,
+    "clicks": 890,
+    "cost": 574.7,
+    "conversions": 23,
+    "conversion_value": 1150.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-19",
+    "platform": "Google",
+    "campaign_id": "g_5003",
+    "campaign_name": "Shopping_All_Products",
+    "ad_group_id": "gad_6003",
+    "ad_group_name": "Best_Sellers",
+    "impressions": 69234,
+    "clicks": 2301,
+    "cost": 423.5,
+    "conversions": 67,
+    "conversion_value": 3350.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-19",
+    "platform": "Google",
+    "campaign_id": "g_5004",
+    "campaign_name": "Display_Remarketing",
+    "ad_group_id": "gad_6004",
+    "ad_group_name": "Cart_Abandoners",
+    "impressions": 131567,
+    "clicks": 478,
+    "cost": 129.4,
+    "conversions": 13,
+    "conversion_value": 650.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-20",
+    "platform": "Google",
+    "campaign_id": "g_5001",
+    "campaign_name": "Search_Brand_Terms",
+    "ad_group_id": "gad_6001",
+    "ad_group_name": "Brand_Exact",
+    "impressions": 22345,
+    "clicks": 1123,
+    "cost": 214.5,
+    "conversions": 42,
+    "conversion_value": 2100.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-20",
+    "platform": "Google",
+    "campaign_id": "g_5002",
+    "campaign_name": "Search_Generic_Terms",
+    "ad_group_id": "gad_6002",
+    "ad_group_name": "Product_Broad",
+    "impressions": 40567,
+    "clicks": 812,
+    "cost": 520.4,
+    "conversions": 20,
+    "conversion_value": 1000.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-20",
+    "platform": "Google",
+    "campaign_id": "g_5003",
+    "campaign_name": "Shopping_All_Products",
+    "ad_group_id": "gad_6003",
+    "ad_group_name": "Best_Sellers",
+    "impressions": 64890,
+    "clicks": 2067,
+    "cost": 376.8,
+    "conversions": 59,
+    "conversion_value": 2950.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-20",
+    "platform": "Google",
+    "campaign_id": "g_5004",
+    "campaign_name": "Display_Remarketing",
+    "ad_group_id": "gad_6004",
+    "ad_group_name": "Cart_Abandoners",
+    "impressions": 124567,
+    "clicks": 445,
+    "cost": 122.3,
+    "conversions": 12,
+    "conversion_value": 600.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-21",
+    "platform": "Google",
+    "campaign_id": "g_5001",
+    "campaign_name": "Search_Brand_Terms",
+    "ad_group_id": "gad_6001",
+    "ad_group_name": "Brand_Exact",
+    "impressions": 21567,
+    "clicks": 1089,
+    "cost": 207.8,
+    "conversions": 41,
+    "conversion_value": 2050.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-21",
+    "platform": "Google",
+    "campaign_id": "g_5002",
+    "campaign_name": "Search_Generic_Terms",
+    "ad_group_id": "gad_6002",
+    "ad_group_name": "Product_Broad",
+    "impressions": 38901,
+    "clicks": 778,
+    "cost": 498.7,
+    "conversions": 19,
+    "conversion_value": 950.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-21",
+    "platform": "Google",
+    "campaign_id": "g_5003",
+    "campaign_name": "Shopping_All_Products",
+    "ad_group_id": "gad_6003",
+    "ad_group_name": "Best_Sellers",
+    "impressions": 62345,
+    "clicks": 1989,
+    "cost": 365.4,
+    "conversions": 57,
+    "conversion_value": 2850.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-21",
+    "platform": "Google",
+    "campaign_id": "g_5004",
+    "campaign_name": "Display_Remarketing",
+    "ad_group_id": "gad_6004",
+    "ad_group_name": "Cart_Abandoners",
+    "impressions": 118234,
+    "clicks": 423,
+    "cost": 116.2,
+    "conversions": 11,
+    "conversion_value": 550.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-22",
+    "platform": "Google",
+    "campaign_id": "g_5001",
+    "campaign_name": "Search_Brand_Terms",
+    "ad_group_id": "gad_6001",
+    "ad_group_name": "Brand_Exact",
+    "impressions": 24234,
+    "clicks": 1267,
+    "cost": 241.2,
+    "conversions": 47,
+    "conversion_value": 2350.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-22",
+    "platform": "Google",
+    "campaign_id": "g_5002",
+    "campaign_name": "Search_Generic_Terms",
+    "ad_group_id": "gad_6002",
+    "ad_group_name": "Product_Broad",
+    "impressions": 42890,
+    "clicks": 845,
+    "cost": 549.3,
+    "conversions": 22,
+    "conversion_value": 1100.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-22",
+    "platform": "Google",
+    "campaign_id": "g_5003",
+    "campaign_name": "Shopping_All_Products",
+    "ad_group_id": "gad_6003",
+    "ad_group_name": "Best_Sellers",
+    "impressions": 66789,
+    "clicks": 2223,
+    "cost": 407.9,
+    "conversions": 64,
+    "conversion_value": 3200.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-22",
+    "platform": "Google",
+    "campaign_id": "g_5004",
+    "campaign_name": "Display_Remarketing",
+    "ad_group_id": "gad_6004",
+    "ad_group_name": "Cart_Abandoners",
+    "impressions": 127890,
+    "clicks": 456,
+    "cost": 125.6,
+    "conversions": 13,
+    "conversion_value": 650.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-23",
+    "platform": "Google",
+    "campaign_id": "g_5001",
+    "campaign_name": "Search_Brand_Terms",
+    "ad_group_id": "gad_6001",
+    "ad_group_name": "Brand_Exact",
+    "impressions": 25678,
+    "clicks": 1356,
+    "cost": 259.4,
+    "conversions": 51,
+    "conversion_value": 2550.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-23",
+    "platform": "Google",
+    "campaign_id": "g_5002",
+    "campaign_name": "Search_Generic_Terms",
+    "ad_group_id": "gad_6002",
+    "ad_group_name": "Product_Broad",
+    "impressions": 45123,
+    "clicks": 912,
+    "cost": 577.8,
+    "conversions": 24,
+    "conversion_value": 1200.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-23",
+    "platform": "Google",
+    "campaign_id": "g_5003",
+    "campaign_name": "Shopping_All_Products",
+    "ad_group_id": "gad_6003",
+    "ad_group_name": "Best_Sellers",
+    "impressions": 70234,
+    "clicks": 2389,
+    "cost": 432.6,
+    "conversions": 69,
+    "conversion_value": 3450.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-23",
+    "platform": "Google",
+    "campaign_id": "g_5004",
+    "campaign_name": "Display_Remarketing",
+    "ad_group_id": "gad_6004",
+    "ad_group_name": "Cart_Abandoners",
+    "impressions": 133456,
+    "clicks": 489,
+    "cost": 131.2,
+    "conversions": 14,
+    "conversion_value": 700.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-24",
+    "platform": "Google",
+    "campaign_id": "g_5001",
+    "campaign_name": "Search_Brand_Terms",
+    "ad_group_id": "gad_6001",
+    "ad_group_name": "Brand_Exact",
+    "impressions": 27123,
+    "clicks": 1434,
+    "cost": 274.3,
+    "conversions": 55,
+    "conversion_value": 2750.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-24",
+    "platform": "Google",
+    "campaign_id": "g_5002",
+    "campaign_name": "Search_Generic_Terms",
+    "ad_group_id": "gad_6002",
+    "ad_group_name": "Product_Broad",
+    "impressions": 47890,
+    "clicks": 978,
+    "cost": 613.5,
+    "conversions": 26,
+    "conversion_value": 1300.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-24",
+    "platform": "Google",
+    "campaign_id": "g_5003",
+    "campaign_name": "Shopping_All_Products",
+    "ad_group_id": "gad_6003",
+    "ad_group_name": "Best_Sellers",
+    "impressions": 73456,
+    "clicks": 2501,
+    "cost": 456.7,
+    "conversions": 73,
+    "conversion_value": 3650.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-24",
+    "platform": "Google",
+    "campaign_id": "g_5004",
+    "campaign_name": "Display_Remarketing",
+    "ad_group_id": "gad_6004",
+    "ad_group_name": "Cart_Abandoners",
+    "impressions": 139234,
+    "clicks": 523,
+    "cost": 136.8,
+    "conversions": 15,
+    "conversion_value": 750.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-25",
+    "platform": "Google",
+    "campaign_id": "g_5001",
+    "campaign_name": "Search_Brand_Terms",
+    "ad_group_id": "gad_6001",
+    "ad_group_name": "Brand_Exact",
+    "impressions": 28234,
+    "clicks": 1512,
+    "cost": 287.6,
+    "conversions": 58,
+    "conversion_value": 2900.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-25",
+    "platform": "Google",
+    "campaign_id": "g_5002",
+    "campaign_name": "Search_Generic_Terms",
+    "ad_group_id": "gad_6002",
+    "ad_group_name": "Product_Broad",
+    "impressions": 49567,
+    "clicks": 1012,
+    "cost": 634.2,
+    "conversions": 27,
+    "conversion_value": 1350.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-25",
+    "platform": "Google",
+    "campaign_id": "g_5003",
+    "campaign_name": "Shopping_All_Products",
+    "ad_group_id": "gad_6003",
+    "ad_group_name": "Best_Sellers",
+    "impressions": 75234,
+    "clicks": 2567,
+    "cost": 467.8,
+    "conversions": 75,
+    "conversion_value": 3750.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-25",
+    "platform": "Google",
+    "campaign_id": "g_5004",
+    "campaign_name": "Display_Remarketing",
+    "ad_group_id": "gad_6004",
+    "ad_group_name": "Cart_Abandoners",
+    "impressions": 142345,
+    "clicks": 545,
+    "cost": 139.9,
+    "conversions": 16,
+    "conversion_value": 800.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-26",
+    "platform": "Google",
+    "campaign_id": "g_5001",
+    "campaign_name": "Search_Brand_Terms",
+    "ad_group_id": "gad_6001",
+    "ad_group_name": "Brand_Exact",
+    "impressions": 26789,
+    "clicks": 1378,
+    "cost": 263.4,
+    "conversions": 53,
+    "conversion_value": 2650.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-26",
+    "platform": "Google",
+    "campaign_id": "g_5002",
+    "campaign_name": "Search_Generic_Terms",
+    "ad_group_id": "gad_6002",
+    "ad_group_name": "Product_Broad",
+    "impressions": 47234,
+    "clicks": 945,
+    "cost": 605.6,
+    "conversions": 25,
+    "conversion_value": 1250.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-26",
+    "platform": "Google",
+    "campaign_id": "g_5003",
+    "campaign_name": "Shopping_All_Products",
+    "ad_group_id": "gad_6003",
+    "ad_group_name": "Best_Sellers",
+    "impressions": 72890,
+    "clicks": 2434,
+    "cost": 450.2,
+    "conversions": 71,
+    "conversion_value": 3550.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-26",
+    "platform": "Google",
+    "campaign_id": "g_5004",
+    "campaign_name": "Display_Remarketing",
+    "ad_group_id": "gad_6004",
+    "ad_group_name": "Cart_Abandoners",
+    "impressions": 138567,
+    "clicks": 512,
+    "cost": 136.2,
+    "conversions": 15,
+    "conversion_value": 750.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-27",
+    "platform": "Google",
+    "campaign_id": "g_5001",
+    "campaign_name": "Search_Brand_Terms",
+    "ad_group_id": "gad_6001",
+    "ad_group_name": "Brand_Exact",
+    "impressions": 25234,
+    "clicks": 1312,
+    "cost": 250.3,
+    "conversions": 49,
+    "conversion_value": 2450.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-27",
+    "platform": "Google",
+    "campaign_id": "g_5002",
+    "campaign_name": "Search_Generic_Terms",
+    "ad_group_id": "gad_6002",
+    "ad_group_name": "Product_Broad",
+    "impressions": 45678,
+    "clicks": 901,
+    "cost": 584.5,
+    "conversions": 24,
+    "conversion_value": 1200.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-27",
+    "platform": "Google",
+    "campaign_id": "g_5003",
+    "campaign_name": "Shopping_All_Products",
+    "ad_group_id": "gad_6003",
+    "ad_group_name": "Best_Sellers",
+    "impressions": 70123,
+    "clicks": 2356,
+    "cost": 431.2,
+    "conversions": 68,
+    "conversion_value": 3400.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-27",
+    "platform": "Google",
+    "campaign_id": "g_5004",
+    "campaign_name": "Display_Remarketing",
+    "ad_group_id": "gad_6004",
+    "ad_group_name": "Cart_Abandoners",
+    "impressions": 134890,
+    "clicks": 489,
+    "cost": 132.7,
+    "conversions": 14,
+    "conversion_value": 700.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-28",
+    "platform": "Google",
+    "campaign_id": "g_5001",
+    "campaign_name": "Search_Brand_Terms",
+    "ad_group_id": "gad_6001",
+    "ad_group_name": "Brand_Exact",
+    "impressions": 23567,
+    "clicks": 1189,
+    "cost": 226.8,
+    "conversions": 44,
+    "conversion_value": 2200.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-28",
+    "platform": "Google",
+    "campaign_id": "g_5002",
+    "campaign_name": "Search_Generic_Terms",
+    "ad_group_id": "gad_6002",
+    "ad_group_name": "Product_Broad",
+    "impressions": 42890,
+    "clicks": 834,
+    "cost": 549.3,
+    "conversions": 21,
+    "conversion_value": 1050.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-28",
+    "platform": "Google",
+    "campaign_id": "g_5003",
+    "campaign_name": "Shopping_All_Products",
+    "ad_group_id": "gad_6003",
+    "ad_group_name": "Best_Sellers",
+    "impressions": 66234,
+    "clicks": 2167,
+    "cost": 395.8,
+    "conversions": 61,
+    "conversion_value": 3050.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-28",
+    "platform": "Google",
+    "campaign_id": "g_5004",
+    "campaign_name": "Display_Remarketing",
+    "ad_group_id": "gad_6004",
+    "ad_group_name": "Cart_Abandoners",
+    "impressions": 127345,
+    "clicks": 445,
+    "cost": 125.1,
+    "conversions": 12,
+    "conversion_value": 600.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-29",
+    "platform": "Google",
+    "campaign_id": "g_5001",
+    "campaign_name": "Search_Brand_Terms",
+    "ad_group_id": "gad_6001",
+    "ad_group_name": "Brand_Exact",
+    "impressions": 24890,
+    "clicks": 1278,
+    "cost": 244.2,
+    "conversions": 47,
+    "conversion_value": 2350.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-29",
+    "platform": "Google",
+    "campaign_id": "g_5002",
+    "campaign_name": "Search_Generic_Terms",
+    "ad_group_id": "gad_6002",
+    "ad_group_name": "Product_Broad",
+    "impressions": 44567,
+    "clicks": 878,
+    "cost": 570.8,
+    "conversions": 23,
+    "conversion_value": 1150.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-29",
+    "platform": "Google",
+    "campaign_id": "g_5003",
+    "campaign_name": "Shopping_All_Products",
+    "ad_group_id": "gad_6003",
+    "ad_group_name": "Best_Sellers",
+    "impressions": 68456,
+    "clicks": 2289,
+    "cost": 419.5,
+    "conversions": 66,
+    "conversion_value": 3300.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-29",
+    "platform": "Google",
+    "campaign_id": "g_5004",
+    "campaign_name": "Display_Remarketing",
+    "ad_group_id": "gad_6004",
+    "ad_group_name": "Cart_Abandoners",
+    "impressions": 131234,
+    "clicks": 467,
+    "cost": 128.9,
+    "conversions": 13,
+    "conversion_value": 650.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-30",
+    "platform": "Google",
+    "campaign_id": "g_5001",
+    "campaign_name": "Search_Brand_Terms",
+    "ad_group_id": "gad_6001",
+    "ad_group_name": "Brand_Exact",
+    "impressions": 25456,
+    "clicks": 1334,
+    "cost": 254.6,
+    "conversions": 50,
+    "conversion_value": 2500.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-30",
+    "platform": "Google",
+    "campaign_id": "g_5002",
+    "campaign_name": "Search_Generic_Terms",
+    "ad_group_id": "gad_6002",
+    "ad_group_name": "Product_Broad",
+    "impressions": 45890,
+    "clicks": 912,
+    "cost": 587.7,
+    "conversions": 24,
+    "conversion_value": 1200.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-30",
+    "platform": "Google",
+    "campaign_id": "g_5003",
+    "campaign_name": "Shopping_All_Products",
+    "ad_group_id": "gad_6003",
+    "ad_group_name": "Best_Sellers",
+    "impressions": 70234,
+    "clicks": 2367,
+    "cost": 432.1,
+    "conversions": 68,
+    "conversion_value": 3400.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-30",
+    "platform": "Google",
+    "campaign_id": "g_5004",
+    "campaign_name": "Display_Remarketing",
+    "ad_group_id": "gad_6004",
+    "ad_group_name": "Cart_Abandoners",
+    "impressions": 133456,
+    "clicks": 478,
+    "cost": 131.2,
+    "conversions": 14,
+    "conversion_value": 700.0,
+    "video_views": 0,
+    "likes": 0,
+    "shares": 0,
+    "comments": 0
+  },
+  {
+    "date": "2024-01-01",
+    "platform": "TikTok",
+    "campaign_id": "tt_8001",
+    "campaign_name": "Awareness_GenZ",
+    "ad_group_id": "ttad_9001",
+    "ad_group_name": "Dance_Challenge",
+    "impressions": 234567,
+    "clicks": 3456,
+    "cost": 456.7,
+    "conversions": 34,
+    "conversion_value": 0.0,
+    "video_views": 198234,
+    "likes": 8923,
+    "shares": 2345,
+    "comments": 567
+  },
+  {
+    "date": "2024-01-01",
+    "platform": "TikTok",
+    "campaign_id": "tt_8002",
+    "campaign_name": "Conversion_Focus",
+    "ad_group_id": "ttad_9002",
+    "ad_group_name": "Product_Demo",
+    "impressions": 123456,
+    "clicks": 2345,
+    "cost": 678.9,
+    "conversions": 67,
+    "conversion_value": 0.0,
+    "video_views": 89234,
+    "likes": 4567,
+    "shares": 1234,
+    "comments": 234
+  },
+  {
+    "date": "2024-01-01",
+    "platform": "TikTok",
+    "campaign_id": "tt_8003",
+    "campaign_name": "Traffic_Campaign",
+    "ad_group_id": "ttad_9003",
+    "ad_group_name": "Trending_Sounds",
+    "impressions": 189234,
+    "clicks": 2890,
+    "cost": 345.6,
+    "conversions": 23,
+    "conversion_value": 0.0,
+    "video_views": 145678,
+    "likes": 6789,
+    "shares": 1890,
+    "comments": 456
+  },
+  {
+    "date": "2024-01-02",
+    "platform": "TikTok",
+    "campaign_id": "tt_8001",
+    "campaign_name": "Awareness_GenZ",
+    "ad_group_id": "ttad_9001",
+    "ad_group_name": "Dance_Challenge",
+    "impressions": 245678,
+    "clicks": 3678,
+    "cost": 478.9,
+    "conversions": 36,
+    "conversion_value": 0.0,
+    "video_views": 207345,
+    "likes": 9234,
+    "shares": 2456,
+    "comments": 589
+  },
+  {
+    "date": "2024-01-02",
+    "platform": "TikTok",
+    "campaign_id": "tt_8002",
+    "campaign_name": "Conversion_Focus",
+    "ad_group_id": "ttad_9002",
+    "ad_group_name": "Product_Demo",
+    "impressions": 134567,
+    "clicks": 2567,
+    "cost": 712.3,
+    "conversions": 71,
+    "conversion_value": 0.0,
+    "video_views": 95678,
+    "likes": 4789,
+    "shares": 1345,
+    "comments": 245
+  },
+  {
+    "date": "2024-01-02",
+    "platform": "TikTok",
+    "campaign_id": "tt_8003",
+    "campaign_name": "Traffic_Campaign",
+    "ad_group_id": "ttad_9003",
+    "ad_group_name": "Trending_Sounds",
+    "impressions": 198345,
+    "clicks": 3012,
+    "cost": 361.2,
+    "conversions": 25,
+    "conversion_value": 0.0,
+    "video_views": 152345,
+    "likes": 7123,
+    "shares": 1967,
+    "comments": 478
+  },
+  {
+    "date": "2024-01-03",
+    "platform": "TikTok",
+    "campaign_id": "tt_8001",
+    "campaign_name": "Awareness_GenZ",
+    "ad_group_id": "ttad_9001",
+    "ad_group_name": "Dance_Challenge",
+    "impressions": 223456,
+    "clicks": 3234,
+    "cost": 434.5,
+    "conversions": 32,
+    "conversion_value": 0.0,
+    "video_views": 189234,
+    "likes": 8567,
+    "shares": 2234,
+    "comments": 534
+  },
+  {
+    "date": "2024-01-03",
+    "platform": "TikTok",
+    "campaign_id": "tt_8002",
+    "campaign_name": "Conversion_Focus",
+    "ad_group_id": "ttad_9002",
+    "ad_group_name": "Product_Demo",
+    "impressions": 112345,
+    "clicks": 2123,
+    "cost": 623.4,
+    "conversions": 62,
+    "conversion_value": 0.0,
+    "video_views": 82345,
+    "likes": 4234,
+    "shares": 1123,
+    "comments": 212
+  },
+  {
+    "date": "2024-01-03",
+    "platform": "TikTok",
+    "campaign_id": "tt_8004",
+    "campaign_name": "Influencer_Collab",
+    "ad_group_id": "ttad_9004",
+    "ad_group_name": "Creator_Partnership",
+    "impressions": 345678,
+    "clicks": 5678,
+    "cost": 890.1,
+    "conversions": 89,
+    "conversion_value": 0.0,
+    "video_views": 289234,
+    "likes": 15678,
+    "shares": 4567,
+    "comments": 1234
+  },
+  {
+    "date": "2024-01-04",
+    "platform": "TikTok",
+    "campaign_id": "tt_8001",
+    "campaign_name": "Awareness_GenZ",
+    "ad_group_id": "ttad_9001",
+    "ad_group_name": "Dance_Challenge",
+    "impressions": 256789,
+    "clicks": 3890,
+    "cost": 512.3,
+    "conversions": 39,
+    "conversion_value": 0.0,
+    "video_views": 217456,
+    "likes": 9567,
+    "shares": 2567,
+    "comments": 612
+  },
+  {
+    "date": "2024-01-04",
+    "platform": "TikTok",
+    "campaign_id": "tt_8003",
+    "campaign_name": "Traffic_Campaign",
+    "ad_group_id": "ttad_9003",
+    "ad_group_name": "Trending_Sounds",
+    "impressions": 201234,
+    "clicks": 3123,
+    "cost": 374.5,
+    "conversions": 26,
+    "conversion_value": 0.0,
+    "video_views": 157890,
+    "likes": 7345,
+    "shares": 2034,
+    "comments": 489
+  },
+  {
+    "date": "2024-01-04",
+    "platform": "TikTok",
+    "campaign_id": "tt_8004",
+    "campaign_name": "Influencer_Collab",
+    "ad_group_id": "ttad_9004",
+    "ad_group_name": "Creator_Partnership",
+    "impressions": 367890,
+    "clicks": 6012,
+    "cost": 923.4,
+    "conversions": 94,
+    "conversion_value": 0.0,
+    "video_views": 301234,
+    "likes": 16234,
+    "shares": 4789,
+    "comments": 1289
+  },
+  {
+    "date": "2024-01-05",
+    "platform": "TikTok",
+    "campaign_id": "tt_8001",
+    "campaign_name": "Awareness_GenZ",
+    "ad_group_id": "ttad_9001",
+    "ad_group_name": "Dance_Challenge",
+    "impressions": 234234,
+    "clicks": 3467,
+    "cost": 460.2,
+    "conversions": 35,
+    "conversion_value": 0.0,
+    "video_views": 199234,
+    "likes": 8945,
+    "shares": 2367,
+    "comments": 578
+  },
+  {
+    "date": "2024-01-05",
+    "platform": "TikTok",
+    "campaign_id": "tt_8002",
+    "campaign_name": "Conversion_Focus",
+    "ad_group_id": "ttad_9002",
+    "ad_group_name": "Product_Demo",
+    "impressions": 128901,
+    "clicks": 2456,
+    "cost": 689.5,
+    "conversions": 68,
+    "conversion_value": 0.0,
+    "video_views": 91234,
+    "likes": 4678,
+    "shares": 1267,
+    "comments": 237
+  },
+  {
+    "date": "2024-01-05",
+    "platform": "TikTok",
+    "campaign_id": "tt_8004",
+    "campaign_name": "Influencer_Collab",
+    "ad_group_id": "ttad_9004",
+    "ad_group_name": "Creator_Partnership",
+    "impressions": 356789,
+    "clicks": 5834,
+    "cost": 901.2,
+    "conversions": 91,
+    "conversion_value": 0.0,
+    "video_views": 293456,
+    "likes": 15890,
+    "shares": 4634,
+    "comments": 1256
+  },
+  {
+    "date": "2024-01-06",
+    "platform": "TikTok",
+    "campaign_id": "tt_8001",
+    "campaign_name": "Awareness_GenZ",
+    "ad_group_id": "ttad_9001",
+    "ad_group_name": "Dance_Challenge",
+    "impressions": 267890,
+    "clicks": 3945,
+    "cost": 523.4,
+    "conversions": 40,
+    "conversion_value": 0.0,
+    "video_views": 221234,
+    "likes": 9789,
+    "shares": 2634,
+    "comments": 623
+  },
+  {
+    "date": "2024-01-06",
+    "platform": "TikTok",
+    "campaign_id": "tt_8003",
+    "campaign_name": "Traffic_Campaign",
+    "ad_group_id": "ttad_9003",
+    "ad_group_name": "Trending_Sounds",
+    "impressions": 205678,
+    "clicks": 3234,
+    "cost": 387.8,
+    "conversions": 27,
+    "conversion_value": 0.0,
+    "video_views": 162345,
+    "likes": 7567,
+    "shares": 2089,
+    "comments": 501
+  },
+  {
+    "date": "2024-01-06",
+    "platform": "TikTok",
+    "campaign_id": "tt_8004",
+    "campaign_name": "Influencer_Collab",
+    "ad_group_id": "ttad_9004",
+    "ad_group_name": "Creator_Partnership",
+    "impressions": 378901,
+    "clicks": 6123,
+    "cost": 945.6,
+    "conversions": 96,
+    "conversion_value": 0.0,
+    "video_views": 312345,
+    "likes": 16567,
+    "shares": 4823,
+    "comments": 1312
+  },
+  {
+    "date": "2024-01-07",
+    "platform": "TikTok",
+    "campaign_id": "tt_8001",
+    "campaign_name": "Awareness_GenZ",
+    "ad_group_id": "ttad_9001",
+    "ad_group_name": "Dance_Challenge",
+    "impressions": 278901,
+    "clicks": 4123,
+    "cost": 545.6,
+    "conversions": 42,
+    "conversion_value": 0.0,
+    "video_views": 229234,
+    "likes": 10123,
+    "shares": 2712,
+    "comments": 645
+  },
+  {
+    "date": "2024-01-07",
+    "platform": "TikTok",
+    "campaign_id": "tt_8002",
+    "campaign_name": "Conversion_Focus",
+    "ad_group_id": "ttad_9002",
+    "ad_group_name": "Product_Demo",
+    "impressions": 138901,
+    "clicks": 2678,
+    "cost": 734.5,
+    "conversions": 73,
+    "conversion_value": 0.0,
+    "video_views": 97890,
+    "likes": 4901,
+    "shares": 1356,
+    "comments": 256
+  },
+  {
+    "date": "2024-01-07",
+    "platform": "TikTok",
+    "campaign_id": "tt_8003",
+    "campaign_name": "Traffic_Campaign",
+    "ad_group_id": "ttad_9003",
+    "ad_group_name": "Trending_Sounds",
+    "impressions": 212345,
+    "clicks": 3345,
+    "cost": 401.1,
+    "conversions": 28,
+    "conversion_value": 0.0,
+    "video_views": 167890,
+    "likes": 7789,
+    "shares": 2145,
+    "comments": 512
+  },
+  {
+    "date": "2024-01-08",
+    "platform": "TikTok",
+    "campaign_id": "tt_8001",
+    "campaign_name": "Awareness_GenZ",
+    "ad_group_id": "ttad_9001",
+    "ad_group_name": "Dance_Challenge",
+    "impressions": 245234,
+    "clicks": 3578,
+    "cost": 474.3,
+    "conversions": 37,
+    "conversion_value": 0.0,
+    "video_views": 203456,
+    "likes": 8978,
+    "shares": 2389,
+    "comments": 590
+  },
+  {
+    "date": "2024-01-08",
+    "platform": "TikTok",
+    "campaign_id": "tt_8002",
+    "campaign_name": "Conversion_Focus",
+    "ad_group_id": "ttad_9002",
+    "ad_group_name": "Product_Demo",
+    "impressions": 119234,
+    "clicks": 2234,
+    "cost": 645.6,
+    "conversions": 64,
+    "conversion_value": 0.0,
+    "video_views": 85678,
+    "likes": 4345,
+    "shares": 1189,
+    "comments": 223
+  },
+  {
+    "date": "2024-01-08",
+    "platform": "TikTok",
+    "campaign_id": "tt_8004",
+    "campaign_name": "Influencer_Collab",
+    "ad_group_id": "ttad_9004",
+    "ad_group_name": "Creator_Partnership",
+    "impressions": 389012,
+    "clicks": 6234,
+    "cost": 967.8,
+    "conversions": 98,
+    "conversion_value": 0.0,
+    "video_views": 321234,
+    "likes": 16901,
+    "shares": 4912,
+    "comments": 1345
+  },
+  {
+    "date": "2024-01-09",
+    "platform": "TikTok",
+    "campaign_id": "tt_8001",
+    "campaign_name": "Awareness_GenZ",
+    "ad_group_id": "ttad_9001",
+    "ad_group_name": "Dance_Challenge",
+    "impressions": 289012,
+    "clicks": 4234,
+    "cost": 556.7,
+    "conversions": 43,
+    "conversion_value": 0.0,
+    "video_views": 234567,
+    "likes": 10345,
+    "shares": 2789,
+    "comments": 656
+  },
+  {
+    "date": "2024-01-09",
+    "platform": "TikTok",
+    "campaign_id": "tt_8003",
+    "campaign_name": "Traffic_Campaign",
+    "ad_group_id": "ttad_9003",
+    "ad_group_name": "Trending_Sounds",
+    "impressions": 218901,
+    "clicks": 3456,
+    "cost": 414.4,
+    "conversions": 29,
+    "conversion_value": 0.0,
+    "video_views": 173456,
+    "likes": 8012,
+    "shares": 2201,
+    "comments": 523
+  },
+  {
+    "date": "2024-01-09",
+    "platform": "TikTok",
+    "campaign_id": "tt_8004",
+    "campaign_name": "Influencer_Collab",
+    "ad_group_id": "ttad_9004",
+    "ad_group_name": "Creator_Partnership",
+    "impressions": 401234,
+    "clicks": 6456,
+    "cost": 989.9,
+    "conversions": 101,
+    "conversion_value": 0.0,
+    "video_views": 332345,
+    "likes": 17234,
+    "shares": 5012,
+    "comments": 1378
+  },
+  {
+    "date": "2024-01-10",
+    "platform": "TikTok",
+    "campaign_id": "tt_8001",
+    "campaign_name": "Awareness_GenZ",
+    "ad_group_id": "ttad_9001",
+    "ad_group_name": "Dance_Challenge",
+    "impressions": 256234,
+    "clicks": 3701,
+    "cost": 490.5,
+    "conversions": 38,
+    "conversion_value": 0.0,
+    "video_views": 209234,
+    "likes": 9123,
+    "shares": 2423,
+    "comments": 601
+  },
+  {
+    "date": "2024-01-10",
+    "platform": "TikTok",
+    "campaign_id": "tt_8002",
+    "campaign_name": "Conversion_Focus",
+    "ad_group_id": "ttad_9002",
+    "ad_group_name": "Product_Demo",
+    "impressions": 145678,
+    "clicks": 2789,
+    "cost": 756.7,
+    "conversions": 76,
+    "conversion_value": 0.0,
+    "video_views": 101234,
+    "likes": 5012,
+    "shares": 1423,
+    "comments": 267
+  },
+  {
+    "date": "2024-01-10",
+    "platform": "TikTok",
+    "campaign_id": "tt_8003",
+    "campaign_name": "Traffic_Campaign",
+    "ad_group_id": "ttad_9003",
+    "ad_group_name": "Trending_Sounds",
+    "impressions": 223456,
+    "clicks": 3567,
+    "cost": 427.7,
+    "conversions": 30,
+    "conversion_value": 0.0,
+    "video_views": 178901,
+    "likes": 8234,
+    "shares": 2267,
+    "comments": 534
+  },
+  {
+    "date": "2024-01-11",
+    "platform": "TikTok",
+    "campaign_id": "tt_8001",
+    "campaign_name": "Awareness_GenZ",
+    "ad_group_id": "ttad_9001",
+    "ad_group_name": "Dance_Challenge",
+    "impressions": 278901,
+    "clicks": 4123,
+    "cost": 523.6,
+    "conversions": 42,
+    "conversion_value": 0.0,
+    "video_views": 234567,
+    "likes": 10345,
+    "shares": 2789,
+    "comments": 656
+  },
+  {
+    "date": "2024-01-11",
+    "platform": "TikTok",
+    "campaign_id": "tt_8002",
+    "campaign_name": "Conversion_Focus",
+    "ad_group_id": "ttad_9002",
+    "ad_group_name": "Product_Demo",
+    "impressions": 156789,
+    "clicks": 3012,
+    "cost": 812.3,
+    "conversions": 82,
+    "conversion_value": 0.0,
+    "video_views": 109876,
+    "likes": 5456,
+    "shares": 1567,
+    "comments": 289
+  },
+  {
+    "date": "2024-01-11",
+    "platform": "TikTok",
+    "campaign_id": "tt_8003",
+    "campaign_name": "Traffic_Campaign",
+    "ad_group_id": "ttad_9003",
+    "ad_group_name": "Trending_Sounds",
+    "impressions": 234567,
+    "clicks": 3789,
+    "cost": 456.8,
+    "conversions": 33,
+    "conversion_value": 0.0,
+    "video_views": 189234,
+    "likes": 8789,
+    "shares": 2434,
+    "comments": 567
+  },
+  {
+    "date": "2024-01-11",
+    "platform": "TikTok",
+    "campaign_id": "tt_8004",
+    "campaign_name": "Influencer_Collab",
+    "ad_group_id": "ttad_9004",
+    "ad_group_name": "Creator_Partnership",
+    "impressions": 412345,
+    "clicks": 6789,
+    "cost": 1023.4,
+    "conversions": 103,
+    "conversion_value": 0.0,
+    "video_views": 345678,
+    "likes": 18234,
+    "shares": 5234,
+    "comments": 1456
+  },
+  {
+    "date": "2024-01-12",
+    "platform": "TikTok",
+    "campaign_id": "tt_8001",
+    "campaign_name": "Awareness_GenZ",
+    "ad_group_id": "ttad_9001",
+    "ad_group_name": "Dance_Challenge",
+    "impressions": 267890,
+    "clicks": 3945,
+    "cost": 501.2,
+    "conversions": 40,
+    "conversion_value": 0.0,
+    "video_views": 221234,
+    "likes": 9789,
+    "shares": 2634,
+    "comments": 623
+  },
+  {
+    "date": "2024-01-12",
+    "platform": "TikTok",
+    "campaign_id": "tt_8002",
+    "campaign_name": "Conversion_Focus",
+    "ad_group_id": "ttad_9002",
+    "ad_group_name": "Product_Demo",
+    "impressions": 148901,
+    "clicks": 2834,
+    "cost": 767.5,
+    "conversions": 77,
+    "conversion_value": 0.0,
+    "video_views": 103456,
+    "likes": 5123,
+    "shares": 1456,
+    "comments": 278
+  },
+  {
+    "date": "2024-01-12",
+    "platform": "TikTok",
+    "campaign_id": "tt_8003",
+    "campaign_name": "Traffic_Campaign",
+    "ad_group_id": "ttad_9003",
+    "ad_group_name": "Trending_Sounds",
+    "impressions": 228901,
+    "clicks": 3634,
+    "cost": 441.9,
+    "conversions": 31,
+    "conversion_value": 0.0,
+    "video_views": 182345,
+    "likes": 8456,
+    "shares": 2301,
+    "comments": 545
+  },
+  {
+    "date": "2024-01-12",
+    "platform": "TikTok",
+    "campaign_id": "tt_8004",
+    "campaign_name": "Influencer_Collab",
+    "ad_group_id": "ttad_9004",
+    "ad_group_name": "Creator_Partnership",
+    "impressions": 398567,
+    "clicks": 6534,
+    "cost": 998.7,
+    "conversions": 98,
+    "conversion_value": 0.0,
+    "video_views": 332345,
+    "likes": 17756,
+    "shares": 5012,
+    "comments": 1389
+  },
+  {
+    "date": "2024-01-13",
+    "platform": "TikTok",
+    "campaign_id": "tt_8001",
+    "campaign_name": "Awareness_GenZ",
+    "ad_group_id": "ttad_9001",
+    "ad_group_name": "Dance_Challenge",
+    "impressions": 234567,
+    "clicks": 3456,
+    "cost": 456.7,
+    "conversions": 34,
+    "conversion_value": 0.0,
+    "video_views": 198234,
+    "likes": 8923,
+    "shares": 2345,
+    "comments": 567
+  },
+  {
+    "date": "2024-01-13",
+    "platform": "TikTok",
+    "campaign_id": "tt_8002",
+    "campaign_name": "Conversion_Focus",
+    "ad_group_id": "ttad_9002",
+    "ad_group_name": "Product_Demo",
+    "impressions": 134567,
+    "clicks": 2567,
+    "cost": 712.3,
+    "conversions": 71,
+    "conversion_value": 0.0,
+    "video_views": 95678,
+    "likes": 4789,
+    "shares": 1345,
+    "comments": 245
+  },
+  {
+    "date": "2024-01-13",
+    "platform": "TikTok",
+    "campaign_id": "tt_8003",
+    "campaign_name": "Traffic_Campaign",
+    "ad_group_id": "ttad_9003",
+    "ad_group_name": "Trending_Sounds",
+    "impressions": 201234,
+    "clicks": 3123,
+    "cost": 374.5,
+    "conversions": 26,
+    "conversion_value": 0.0,
+    "video_views": 157890,
+    "likes": 7345,
+    "shares": 2034,
+    "comments": 489
+  },
+  {
+    "date": "2024-01-13",
+    "platform": "TikTok",
+    "campaign_id": "tt_8004",
+    "campaign_name": "Influencer_Collab",
+    "ad_group_id": "ttad_9004",
+    "ad_group_name": "Creator_Partnership",
+    "impressions": 367890,
+    "clicks": 6012,
+    "cost": 923.4,
+    "conversions": 94,
+    "conversion_value": 0.0,
+    "video_views": 301234,
+    "likes": 16234,
+    "shares": 4789,
+    "comments": 1289
+  },
+  {
+    "date": "2024-01-14",
+    "platform": "TikTok",
+    "campaign_id": "tt_8001",
+    "campaign_name": "Awareness_GenZ",
+    "ad_group_id": "ttad_9001",
+    "ad_group_name": "Dance_Challenge",
+    "impressions": 223456,
+    "clicks": 3234,
+    "cost": 434.5,
+    "conversions": 32,
+    "conversion_value": 0.0,
+    "video_views": 189234,
+    "likes": 8567,
+    "shares": 2234,
+    "comments": 534
+  },
+  {
+    "date": "2024-01-14",
+    "platform": "TikTok",
+    "campaign_id": "tt_8002",
+    "campaign_name": "Conversion_Focus",
+    "ad_group_id": "ttad_9002",
+    "ad_group_name": "Product_Demo",
+    "impressions": 128901,
+    "clicks": 2456,
+    "cost": 689.5,
+    "conversions": 68,
+    "conversion_value": 0.0,
+    "video_views": 91234,
+    "likes": 4678,
+    "shares": 1267,
+    "comments": 237
+  },
+  {
+    "date": "2024-01-14",
+    "platform": "TikTok",
+    "campaign_id": "tt_8003",
+    "campaign_name": "Traffic_Campaign",
+    "ad_group_id": "ttad_9003",
+    "ad_group_name": "Trending_Sounds",
+    "impressions": 195678,
+    "clicks": 2989,
+    "cost": 361.2,
+    "conversions": 25,
+    "conversion_value": 0.0,
+    "video_views": 152345,
+    "likes": 7123,
+    "shares": 1967,
+    "comments": 478
+  },
+  {
+    "date": "2024-01-14",
+    "platform": "TikTok",
+    "campaign_id": "tt_8004",
+    "campaign_name": "Influencer_Collab",
+    "ad_group_id": "ttad_9004",
+    "ad_group_name": "Creator_Partnership",
+    "impressions": 356789,
+    "clicks": 5834,
+    "cost": 901.2,
+    "conversions": 91,
+    "conversion_value": 0.0,
+    "video_views": 293456,
+    "likes": 15890,
+    "shares": 4634,
+    "comments": 1256
+  },
+  {
+    "date": "2024-01-15",
+    "platform": "TikTok",
+    "campaign_id": "tt_8001",
+    "campaign_name": "Awareness_GenZ",
+    "ad_group_id": "ttad_9001",
+    "ad_group_name": "Dance_Challenge",
+    "impressions": 246789,
+    "clicks": 3678,
+    "cost": 478.9,
+    "conversions": 36,
+    "conversion_value": 0.0,
+    "video_views": 207345,
+    "likes": 9234,
+    "shares": 2456,
+    "comments": 589
+  },
+  {
+    "date": "2024-01-15",
+    "platform": "TikTok",
+    "campaign_id": "tt_8002",
+    "campaign_name": "Conversion_Focus",
+    "ad_group_id": "ttad_9002",
+    "ad_group_name": "Product_Demo",
+    "impressions": 142345,
+    "clicks": 2678,
+    "cost": 734.5,
+    "conversions": 73,
+    "conversion_value": 0.0,
+    "video_views": 97890,
+    "likes": 4901,
+    "shares": 1356,
+    "comments": 256
+  },
+  {
+    "date": "2024-01-15",
+    "platform": "TikTok",
+    "campaign_id": "tt_8003",
+    "campaign_name": "Traffic_Campaign",
+    "ad_group_id": "ttad_9003",
+    "ad_group_name": "Trending_Sounds",
+    "impressions": 212345,
+    "clicks": 3345,
+    "cost": 401.1,
+    "conversions": 28,
+    "conversion_value": 0.0,
+    "video_views": 167890,
+    "likes": 7789,
+    "shares": 2145,
+    "comments": 512
+  },
+  {
+    "date": "2024-01-15",
+    "platform": "TikTok",
+    "campaign_id": "tt_8004",
+    "campaign_name": "Influencer_Collab",
+    "ad_group_id": "ttad_9004",
+    "ad_group_name": "Creator_Partnership",
+    "impressions": 378901,
+    "clicks": 6123,
+    "cost": 945.6,
+    "conversions": 96,
+    "conversion_value": 0.0,
+    "video_views": 312345,
+    "likes": 16567,
+    "shares": 4823,
+    "comments": 1312
+  },
+  {
+    "date": "2024-01-16",
+    "platform": "TikTok",
+    "campaign_id": "tt_8001",
+    "campaign_name": "Awareness_GenZ",
+    "ad_group_id": "ttad_9001",
+    "ad_group_name": "Dance_Challenge",
+    "impressions": 289012,
+    "clicks": 4234,
+    "cost": 556.7,
+    "conversions": 43,
+    "conversion_value": 0.0,
+    "video_views": 234567,
+    "likes": 10345,
+    "shares": 2789,
+    "comments": 656
+  },
+  {
+    "date": "2024-01-16",
+    "platform": "TikTok",
+    "campaign_id": "tt_8002",
+    "campaign_name": "Conversion_Focus",
+    "ad_group_id": "ttad_9002",
+    "ad_group_name": "Product_Demo",
+    "impressions": 156789,
+    "clicks": 3012,
+    "cost": 812.3,
+    "conversions": 82,
+    "conversion_value": 0.0,
+    "video_views": 109876,
+    "likes": 5456,
+    "shares": 1567,
+    "comments": 289
+  },
+  {
+    "date": "2024-01-16",
+    "platform": "TikTok",
+    "campaign_id": "tt_8003",
+    "campaign_name": "Traffic_Campaign",
+    "ad_group_id": "ttad_9003",
+    "ad_group_name": "Trending_Sounds",
+    "impressions": 245678,
+    "clicks": 3890,
+    "cost": 467.8,
+    "conversions": 34,
+    "conversion_value": 0.0,
+    "video_views": 195678,
+    "likes": 8567,
+    "shares": 2345,
+    "comments": 567
+  },
+  {
+    "date": "2024-01-16",
+    "platform": "TikTok",
+    "campaign_id": "tt_8004",
+    "campaign_name": "Influencer_Collab",
+    "ad_group_id": "ttad_9004",
+    "ad_group_name": "Creator_Partnership",
+    "impressions": 423456,
+    "clicks": 6890,
+    "cost": 1056.8,
+    "conversions": 107,
+    "conversion_value": 0.0,
+    "video_views": 356789,
+    "likes": 18890,
+    "shares": 5456,
+    "comments": 1489
+  },
+  {
+    "date": "2024-01-17",
+    "platform": "TikTok",
+    "campaign_id": "tt_8001",
+    "campaign_name": "Awareness_GenZ",
+    "ad_group_id": "ttad_9001",
+    "ad_group_name": "Dance_Challenge",
+    "impressions": 301234,
+    "clicks": 4456,
+    "cost": 589.9,
+    "conversions": 46,
+    "conversion_value": 0.0,
+    "video_views": 245678,
+    "likes": 10789,
+    "shares": 2901,
+    "comments": 689
+  },
+  {
+    "date": "2024-01-17",
+    "platform": "TikTok",
+    "campaign_id": "tt_8002",
+    "campaign_name": "Conversion_Focus",
+    "ad_group_id": "ttad_9002",
+    "ad_group_name": "Product_Demo",
+    "impressions": 167890,
+    "clicks": 3234,
+    "cost": 845.6,
+    "conversions": 85,
+    "conversion_value": 0.0,
+    "video_views": 117890,
+    "likes": 5678,
+    "shares": 1634,
+    "comments": 312
+  },
+  {
+    "date": "2024-01-17",
+    "platform": "TikTok",
+    "campaign_id": "tt_8003",
+    "campaign_name": "Traffic_Campaign",
+    "ad_group_id": "ttad_9003",
+    "ad_group_name": "Trending_Sounds",
+    "impressions": 256789,
+    "clicks": 4012,
+    "cost": 489.2,
+    "conversions": 36,
+    "conversion_value": 0.0,
+    "video_views": 201234,
+    "likes": 8901,
+    "shares": 2456,
+    "comments": 589
+  },
+  {
+    "date": "2024-01-17",
+    "platform": "TikTok",
+    "campaign_id": "tt_8004",
+    "campaign_name": "Influencer_Collab",
+    "ad_group_id": "ttad_9004",
+    "ad_group_name": "Creator_Partnership",
+    "impressions": 445678,
+    "clicks": 7234,
+    "cost": 1123.5,
+    "conversions": 113,
+    "conversion_value": 0.0,
+    "video_views": 378901,
+    "likes": 19567,
+    "shares": 5678,
+    "comments": 1567
+  },
+  {
+    "date": "2024-01-18",
+    "platform": "TikTok",
+    "campaign_id": "tt_8001",
+    "campaign_name": "Awareness_GenZ",
+    "ad_group_id": "ttad_9001",
+    "ad_group_name": "Dance_Challenge",
+    "impressions": 290123,
+    "clicks": 4189,
+    "cost": 567.8,
+    "conversions": 44,
+    "conversion_value": 0.0,
+    "video_views": 236789,
+    "likes": 10456,
+    "shares": 2812,
+    "comments": 678
+  },
+  {
+    "date": "2024-01-18",
+    "platform": "TikTok",
+    "campaign_id": "tt_8002",
+    "campaign_name": "Conversion_Focus",
+    "ad_group_id": "ttad_9002",
+    "ad_group_name": "Product_Demo",
+    "impressions": 161234,
+    "clicks": 3089,
+    "cost": 823.7,
+    "conversions": 83,
+    "conversion_value": 0.0,
+    "video_views": 113456,
+    "likes": 5523,
+    "shares": 1589,
+    "comments": 301
+  },
+  {
+    "date": "2024-01-18",
+    "platform": "TikTok",
+    "campaign_id": "tt_8003",
+    "campaign_name": "Traffic_Campaign",
+    "ad_group_id": "ttad_9003",
+    "ad_group_name": "Trending_Sounds",
+    "impressions": 248901,
+    "clicks": 3934,
+    "cost": 478.5,
+    "conversions": 35,
+    "conversion_value": 0.0,
+    "video_views": 195234,
+    "likes": 8734,
+    "shares": 2401,
+    "comments": 578
+  },
+  {
+    "date": "2024-01-18",
+    "platform": "TikTok",
+    "campaign_id": "tt_8004",
+    "campaign_name": "Influencer_Collab",
+    "ad_group_id": "ttad_9004",
+    "ad_group_name": "Creator_Partnership",
+    "impressions": 434567,
+    "clicks": 7012,
+    "cost": 1089.3,
+    "conversions": 109,
+    "conversion_value": 0.0,
+    "video_views": 367890,
+    "likes": 19234,
+    "shares": 5534,
+    "comments": 1523
+  },
+  {
+    "date": "2024-01-19",
+    "platform": "TikTok",
+    "campaign_id": "tt_8001",
+    "campaign_name": "Awareness_GenZ",
+    "ad_group_id": "ttad_9001",
+    "ad_group_name": "Dance_Challenge",
+    "impressions": 278901,
+    "clicks": 4123,
+    "cost": 545.6,
+    "conversions": 42,
+    "conversion_value": 0.0,
+    "video_views": 229234,
+    "likes": 10123,
+    "shares": 2712,
+    "comments": 645
+  },
+  {
+    "date": "2024-01-19",
+    "platform": "TikTok",
+    "campaign_id": "tt_8002",
+    "campaign_name": "Conversion_Focus",
+    "ad_group_id": "ttad_9002",
+    "ad_group_name": "Product_Demo",
+    "impressions": 153456,
+    "clicks": 2945,
+    "cost": 789.2,
+    "conversions": 79,
+    "conversion_value": 0.0,
+    "video_views": 107890,
+    "likes": 5234,
+    "shares": 1456,
+    "comments": 278
+  },
+  {
+    "date": "2024-01-19",
+    "platform": "TikTok",
+    "campaign_id": "tt_8003",
+    "campaign_name": "Traffic_Campaign",
+    "ad_group_id": "ttad_9003",
+    "ad_group_name": "Trending_Sounds",
+    "impressions": 236789,
+    "clicks": 3734,
+    "cost": 456.8,
+    "conversions": 33,
+    "conversion_value": 0.0,
+    "video_views": 187890,
+    "likes": 8456,
+    "shares": 2267,
+    "comments": 545
+  },
+  {
+    "date": "2024-01-19",
+    "platform": "TikTok",
+    "campaign_id": "tt_8004",
+    "campaign_name": "Influencer_Collab",
+    "ad_group_id": "ttad_9004",
+    "ad_group_name": "Creator_Partnership",
+    "impressions": 423456,
+    "clicks": 6789,
+    "cost": 1034.5,
+    "conversions": 104,
+    "conversion_value": 0.0,
+    "video_views": 356789,
+    "likes": 18756,
+    "shares": 5345,
+    "comments": 1456
+  },
+  {
+    "date": "2024-01-20",
+    "platform": "TikTok",
+    "campaign_id": "tt_8001",
+    "campaign_name": "Awareness_GenZ",
+    "ad_group_id": "ttad_9001",
+    "ad_group_name": "Dance_Challenge",
+    "impressions": 256234,
+    "clicks": 3701,
+    "cost": 490.5,
+    "conversions": 38,
+    "conversion_value": 0.0,
+    "video_views": 209234,
+    "likes": 9123,
+    "shares": 2423,
+    "comments": 601
+  },
+  {
+    "date": "2024-01-20",
+    "platform": "TikTok",
+    "campaign_id": "tt_8002",
+    "campaign_name": "Conversion_Focus",
+    "ad_group_id": "ttad_9002",
+    "ad_group_name": "Product_Demo",
+    "impressions": 142345,
+    "clicks": 2678,
+    "cost": 734.5,
+    "conversions": 73,
+    "conversion_value": 0.0,
+    "video_views": 97890,
+    "likes": 4901,
+    "shares": 1356,
+    "comments": 256
+  },
+  {
+    "date": "2024-01-20",
+    "platform": "TikTok",
+    "campaign_id": "tt_8003",
+    "campaign_name": "Traffic_Campaign",
+    "ad_group_id": "ttad_9003",
+    "ad_group_name": "Trending_Sounds",
+    "impressions": 218901,
+    "clicks": 3456,
+    "cost": 414.4,
+    "conversions": 29,
+    "conversion_value": 0.0,
+    "video_views": 173456,
+    "likes": 8012,
+    "shares": 2201,
+    "comments": 523
+  },
+  {
+    "date": "2024-01-20",
+    "platform": "TikTok",
+    "campaign_id": "tt_8004",
+    "campaign_name": "Influencer_Collab",
+    "ad_group_id": "ttad_9004",
+    "ad_group_name": "Creator_Partnership",
+    "impressions": 389012,
+    "clicks": 6234,
+    "cost": 967.8,
+    "conversions": 98,
+    "conversion_value": 0.0,
+    "video_views": 321234,
+    "likes": 16901,
+    "shares": 4912,
+    "comments": 1345
+  },
+  {
+    "date": "2024-01-21",
+    "platform": "TikTok",
+    "campaign_id": "tt_8001",
+    "campaign_name": "Awareness_GenZ",
+    "ad_group_id": "ttad_9001",
+    "ad_group_name": "Dance_Challenge",
+    "impressions": 234567,
+    "clicks": 3456,
+    "cost": 445.7,
+    "conversions": 34,
+    "conversion_value": 0.0,
+    "video_views": 195234,
+    "likes": 8756,
+    "shares": 2234,
+    "comments": 534
+  },
+  {
+    "date": "2024-01-21",
+    "platform": "TikTok",
+    "campaign_id": "tt_8002",
+    "campaign_name": "Conversion_Focus",
+    "ad_group_id": "ttad_9002",
+    "ad_group_name": "Product_Demo",
+    "impressions": 128901,
+    "clicks": 2456,
+    "cost": 678.9,
+    "conversions": 67,
+    "conversion_value": 0.0,
+    "video_views": 89234,
+    "likes": 4567,
+    "shares": 1234,
+    "comments": 234
+  },
+  {
+    "date": "2024-01-21",
+    "platform": "TikTok",
+    "campaign_id": "tt_8003",
+    "campaign_name": "Traffic_Campaign",
+    "ad_group_id": "ttad_9003",
+    "ad_group_name": "Trending_Sounds",
+    "impressions": 201234,
+    "clicks": 3123,
+    "cost": 374.5,
+    "conversions": 26,
+    "conversion_value": 0.0,
+    "video_views": 157890,
+    "likes": 7345,
+    "shares": 2034,
+    "comments": 489
+  },
+  {
+    "date": "2024-01-21",
+    "platform": "TikTok",
+    "campaign_id": "tt_8004",
+    "campaign_name": "Influencer_Collab",
+    "ad_group_id": "ttad_9004",
+    "ad_group_name": "Creator_Partnership",
+    "impressions": 367890,
+    "clicks": 6012,
+    "cost": 923.4,
+    "conversions": 94,
+    "conversion_value": 0.0,
+    "video_views": 301234,
+    "likes": 16234,
+    "shares": 4789,
+    "comments": 1289
+  },
+  {
+    "date": "2024-01-22",
+    "platform": "TikTok",
+    "campaign_id": "tt_8001",
+    "campaign_name": "Awareness_GenZ",
+    "ad_group_id": "ttad_9001",
+    "ad_group_name": "Dance_Challenge",
+    "impressions": 267890,
+    "clicks": 3945,
+    "cost": 523.4,
+    "conversions": 40,
+    "conversion_value": 0.0,
+    "video_views": 221234,
+    "likes": 9789,
+    "shares": 2634,
+    "comments": 623
+  },
+  {
+    "date": "2024-01-22",
+    "platform": "TikTok",
+    "campaign_id": "tt_8002",
+    "campaign_name": "Conversion_Focus",
+    "ad_group_id": "ttad_9002",
+    "ad_group_name": "Product_Demo",
+    "impressions": 148901,
+    "clicks": 2834,
+    "cost": 767.5,
+    "conversions": 77,
+    "conversion_value": 0.0,
+    "video_views": 103456,
+    "likes": 5123,
+    "shares": 1456,
+    "comments": 278
+  },
+  {
+    "date": "2024-01-22",
+    "platform": "TikTok",
+    "campaign_id": "tt_8003",
+    "campaign_name": "Traffic_Campaign",
+    "ad_group_id": "ttad_9003",
+    "ad_group_name": "Trending_Sounds",
+    "impressions": 228901,
+    "clicks": 3634,
+    "cost": 441.9,
+    "conversions": 31,
+    "conversion_value": 0.0,
+    "video_views": 182345,
+    "likes": 8456,
+    "shares": 2301,
+    "comments": 545
+  },
+  {
+    "date": "2024-01-22",
+    "platform": "TikTok",
+    "campaign_id": "tt_8004",
+    "campaign_name": "Influencer_Collab",
+    "ad_group_id": "ttad_9004",
+    "ad_group_name": "Creator_Partnership",
+    "impressions": 398567,
+    "clicks": 6534,
+    "cost": 998.7,
+    "conversions": 98,
+    "conversion_value": 0.0,
+    "video_views": 332345,
+    "likes": 17756,
+    "shares": 5012,
+    "comments": 1389
+  },
+  {
+    "date": "2024-01-23",
+    "platform": "TikTok",
+    "campaign_id": "tt_8001",
+    "campaign_name": "Awareness_GenZ",
+    "ad_group_id": "ttad_9001",
+    "ad_group_name": "Dance_Challenge",
+    "impressions": 289012,
+    "clicks": 4234,
+    "cost": 556.7,
+    "conversions": 43,
+    "conversion_value": 0.0,
+    "video_views": 234567,
+    "likes": 10345,
+    "shares": 2789,
+    "comments": 656
+  },
+  {
+    "date": "2024-01-23",
+    "platform": "TikTok",
+    "campaign_id": "tt_8002",
+    "campaign_name": "Conversion_Focus",
+    "ad_group_id": "ttad_9002",
+    "ad_group_name": "Product_Demo",
+    "impressions": 156789,
+    "clicks": 3012,
+    "cost": 812.3,
+    "conversions": 82,
+    "conversion_value": 0.0,
+    "video_views": 109876,
+    "likes": 5456,
+    "shares": 1567,
+    "comments": 289
+  },
+  {
+    "date": "2024-01-23",
+    "platform": "TikTok",
+    "campaign_id": "tt_8003",
+    "campaign_name": "Traffic_Campaign",
+    "ad_group_id": "ttad_9003",
+    "ad_group_name": "Trending_Sounds",
+    "impressions": 245678,
+    "clicks": 3890,
+    "cost": 467.8,
+    "conversions": 34,
+    "conversion_value": 0.0,
+    "video_views": 195678,
+    "likes": 8567,
+    "shares": 2345,
+    "comments": 567
+  },
+  {
+    "date": "2024-01-23",
+    "platform": "TikTok",
+    "campaign_id": "tt_8004",
+    "campaign_name": "Influencer_Collab",
+    "ad_group_id": "ttad_9004",
+    "ad_group_name": "Creator_Partnership",
+    "impressions": 423456,
+    "clicks": 6890,
+    "cost": 1056.8,
+    "conversions": 107,
+    "conversion_value": 0.0,
+    "video_views": 356789,
+    "likes": 18890,
+    "shares": 5456,
+    "comments": 1489
+  },
+  {
+    "date": "2024-01-24",
+    "platform": "TikTok",
+    "campaign_id": "tt_8001",
+    "campaign_name": "Awareness_GenZ",
+    "ad_group_id": "ttad_9001",
+    "ad_group_name": "Dance_Challenge",
+    "impressions": 312345,
+    "clicks": 4567,
+    "cost": 623.4,
+    "conversions": 48,
+    "conversion_value": 0.0,
+    "video_views": 256789,
+    "likes": 11234,
+    "shares": 3012,
+    "comments": 723
+  },
+  {
+    "date": "2024-01-24",
+    "platform": "TikTok",
+    "campaign_id": "tt_8002",
+    "campaign_name": "Conversion_Focus",
+    "ad_group_id": "ttad_9002",
+    "ad_group_name": "Product_Demo",
+    "impressions": 172345,
+    "clicks": 3345,
+    "cost": 867.9,
+    "conversions": 87,
+    "conversion_value": 0.0,
+    "video_views": 123456,
+    "likes": 5890,
+    "shares": 1678,
+    "comments": 334
+  },
+  {
+    "date": "2024-01-24",
+    "platform": "TikTok",
+    "campaign_id": "tt_8003",
+    "campaign_name": "Traffic_Campaign",
+    "ad_group_id": "ttad_9003",
+    "ad_group_name": "Trending_Sounds",
+    "impressions": 267890,
+    "clicks": 4123,
+    "cost": 512.6,
+    "conversions": 37,
+    "conversion_value": 0.0,
+    "video_views": 212345,
+    "likes": 9123,
+    "shares": 2567,
+    "comments": 612
+  },
+  {
+    "date": "2024-01-24",
+    "platform": "TikTok",
+    "campaign_id": "tt_8004",
+    "campaign_name": "Influencer_Collab",
+    "ad_group_id": "ttad_9004",
+    "ad_group_name": "Creator_Partnership",
+    "impressions": 456789,
+    "clicks": 7456,
+    "cost": 1167.8,
+    "conversions": 118,
+    "conversion_value": 0.0,
+    "video_views": 389012,
+    "likes": 20234,
+    "shares": 5912,
+    "comments": 1623
+  },
+  {
+    "date": "2024-01-25",
+    "platform": "TikTok",
+    "campaign_id": "tt_8001",
+    "campaign_name": "Awareness_GenZ",
+    "ad_group_id": "ttad_9001",
+    "ad_group_name": "Dance_Challenge",
+    "impressions": 323456,
+    "clicks": 4789,
+    "cost": 645.7,
+    "conversions": 50,
+    "conversion_value": 0.0,
+    "video_views": 267890,
+    "likes": 11567,
+    "shares": 3134,
+    "comments": 734
+  },
+  {
+    "date": "2024-01-25",
+    "platform": "TikTok",
+    "campaign_id": "tt_8002",
+    "campaign_name": "Conversion_Focus",
+    "ad_group_id": "ttad_9002",
+    "ad_group_name": "Product_Demo",
+    "impressions": 178901,
+    "clicks": 3456,
+    "cost": 889.5,
+    "conversions": 89,
+    "conversion_value": 0.0,
+    "video_views": 128901,
+    "likes": 6123,
+    "shares": 1734,
+    "comments": 345
+  },
+  {
+    "date": "2024-01-25",
+    "platform": "TikTok",
+    "campaign_id": "tt_8003",
+    "campaign_name": "Traffic_Campaign",
+    "ad_group_id": "ttad_9003",
+    "ad_group_name": "Trending_Sounds",
+    "impressions": 278901,
+    "clicks": 4234,
+    "cost": 534.2,
+    "conversions": 39,
+    "conversion_value": 0.0,
+    "video_views": 223456,
+    "likes": 9456,
+    "shares": 2634,
+    "comments": 623
+  },
+  {
+    "date": "2024-01-25",
+    "platform": "TikTok",
+    "campaign_id": "tt_8004",
+    "campaign_name": "Influencer_Collab",
+    "ad_group_id": "ttad_9004",
+    "ad_group_name": "Creator_Partnership",
+    "impressions": 467890,
+    "clicks": 7623,
+    "cost": 1189.4,
+    "conversions": 120,
+    "conversion_value": 0.0,
+    "video_views": 401234,
+    "likes": 20789,
+    "shares": 6034,
+    "comments": 1678
+  },
+  {
+    "date": "2024-01-26",
+    "platform": "TikTok",
+    "campaign_id": "tt_8001",
+    "campaign_name": "Awareness_GenZ",
+    "ad_group_id": "ttad_9001",
+    "ad_group_name": "Dance_Challenge",
+    "impressions": 301234,
+    "clicks": 4456,
+    "cost": 589.9,
+    "conversions": 46,
+    "conversion_value": 0.0,
+    "video_views": 245678,
+    "likes": 10789,
+    "shares": 2901,
+    "comments": 689
+  },
+  {
+    "date": "2024-01-26",
+    "platform": "TikTok",
+    "campaign_id": "tt_8002",
+    "campaign_name": "Conversion_Focus",
+    "ad_group_id": "ttad_9002",
+    "ad_group_name": "Product_Demo",
+    "impressions": 167890,
+    "clicks": 3234,
+    "cost": 845.6,
+    "conversions": 85,
+    "conversion_value": 0.0,
+    "video_views": 117890,
+    "likes": 5678,
+    "shares": 1634,
+    "comments": 312
+  },
+  {
+    "date": "2024-01-26",
+    "platform": "TikTok",
+    "campaign_id": "tt_8003",
+    "campaign_name": "Traffic_Campaign",
+    "ad_group_id": "ttad_9003",
+    "ad_group_name": "Trending_Sounds",
+    "impressions": 256789,
+    "clicks": 4012,
+    "cost": 489.2,
+    "conversions": 36,
+    "conversion_value": 0.0,
+    "video_views": 201234,
+    "likes": 8901,
+    "shares": 2456,
+    "comments": 589
+  },
+  {
+    "date": "2024-01-26",
+    "platform": "TikTok",
+    "campaign_id": "tt_8004",
+    "campaign_name": "Influencer_Collab",
+    "ad_group_id": "ttad_9004",
+    "ad_group_name": "Creator_Partnership",
+    "impressions": 445678,
+    "clicks": 7234,
+    "cost": 1123.5,
+    "conversions": 113,
+    "conversion_value": 0.0,
+    "video_views": 378901,
+    "likes": 19567,
+    "shares": 5678,
+    "comments": 1567
+  },
+  {
+    "date": "2024-01-27",
+    "platform": "TikTok",
+    "campaign_id": "tt_8001",
+    "campaign_name": "Awareness_GenZ",
+    "ad_group_id": "ttad_9001",
+    "ad_group_name": "Dance_Challenge",
+    "impressions": 278901,
+    "clicks": 4123,
+    "cost": 545.6,
+    "conversions": 42,
+    "conversion_value": 0.0,
+    "video_views": 229234,
+    "likes": 10123,
+    "shares": 2712,
+    "comments": 645
+  },
+  {
+    "date": "2024-01-27",
+    "platform": "TikTok",
+    "campaign_id": "tt_8002",
+    "campaign_name": "Conversion_Focus",
+    "ad_group_id": "ttad_9002",
+    "ad_group_name": "Product_Demo",
+    "impressions": 153456,
+    "clicks": 2945,
+    "cost": 789.2,
+    "conversions": 79,
+    "conversion_value": 0.0,
+    "video_views": 107890,
+    "likes": 5234,
+    "shares": 1456,
+    "comments": 278
+  },
+  {
+    "date": "2024-01-27",
+    "platform": "TikTok",
+    "campaign_id": "tt_8003",
+    "campaign_name": "Traffic_Campaign",
+    "ad_group_id": "ttad_9003",
+    "ad_group_name": "Trending_Sounds",
+    "impressions": 236789,
+    "clicks": 3734,
+    "cost": 456.8,
+    "conversions": 33,
+    "conversion_value": 0.0,
+    "video_views": 187890,
+    "likes": 8456,
+    "shares": 2267,
+    "comments": 545
+  },
+  {
+    "date": "2024-01-27",
+    "platform": "TikTok",
+    "campaign_id": "tt_8004",
+    "campaign_name": "Influencer_Collab",
+    "ad_group_id": "ttad_9004",
+    "ad_group_name": "Creator_Partnership",
+    "impressions": 423456,
+    "clicks": 6789,
+    "cost": 1034.5,
+    "conversions": 104,
+    "conversion_value": 0.0,
+    "video_views": 356789,
+    "likes": 18756,
+    "shares": 5345,
+    "comments": 1456
+  },
+  {
+    "date": "2024-01-28",
+    "platform": "TikTok",
+    "campaign_id": "tt_8001",
+    "campaign_name": "Awareness_GenZ",
+    "ad_group_id": "ttad_9001",
+    "ad_group_name": "Dance_Challenge",
+    "impressions": 267890,
+    "clicks": 3945,
+    "cost": 501.2,
+    "conversions": 40,
+    "conversion_value": 0.0,
+    "video_views": 221234,
+    "likes": 9789,
+    "shares": 2634,
+    "comments": 623
+  },
+  {
+    "date": "2024-01-28",
+    "platform": "TikTok",
+    "campaign_id": "tt_8002",
+    "campaign_name": "Conversion_Focus",
+    "ad_group_id": "ttad_9002",
+    "ad_group_name": "Product_Demo",
+    "impressions": 148901,
+    "clicks": 2834,
+    "cost": 756.7,
+    "conversions": 76,
+    "conversion_value": 0.0,
+    "video_views": 101234,
+    "likes": 5012,
+    "shares": 1423,
+    "comments": 267
+  },
+  {
+    "date": "2024-01-28",
+    "platform": "TikTok",
+    "campaign_id": "tt_8003",
+    "campaign_name": "Traffic_Campaign",
+    "ad_group_id": "ttad_9003",
+    "ad_group_name": "Trending_Sounds",
+    "impressions": 223456,
+    "clicks": 3567,
+    "cost": 427.7,
+    "conversions": 30,
+    "conversion_value": 0.0,
+    "video_views": 178901,
+    "likes": 8234,
+    "shares": 2267,
+    "comments": 534
+  },
+  {
+    "date": "2024-01-28",
+    "platform": "TikTok",
+    "campaign_id": "tt_8004",
+    "campaign_name": "Influencer_Collab",
+    "ad_group_id": "ttad_9004",
+    "ad_group_name": "Creator_Partnership",
+    "impressions": 401234,
+    "clicks": 6456,
+    "cost": 989.9,
+    "conversions": 101,
+    "conversion_value": 0.0,
+    "video_views": 332345,
+    "likes": 17234,
+    "shares": 5012,
+    "comments": 1378
+  },
+  {
+    "date": "2024-01-29",
+    "platform": "TikTok",
+    "campaign_id": "tt_8001",
+    "campaign_name": "Awareness_GenZ",
+    "ad_group_id": "ttad_9001",
+    "ad_group_name": "Dance_Challenge",
+    "impressions": 289012,
+    "clicks": 4234,
+    "cost": 556.7,
+    "conversions": 43,
+    "conversion_value": 0.0,
+    "video_views": 234567,
+    "likes": 10345,
+    "shares": 2789,
+    "comments": 656
+  },
+  {
+    "date": "2024-01-29",
+    "platform": "TikTok",
+    "campaign_id": "tt_8002",
+    "campaign_name": "Conversion_Focus",
+    "ad_group_id": "ttad_9002",
+    "ad_group_name": "Product_Demo",
+    "impressions": 156789,
+    "clicks": 3012,
+    "cost": 812.3,
+    "conversions": 82,
+    "conversion_value": 0.0,
+    "video_views": 109876,
+    "likes": 5456,
+    "shares": 1567,
+    "comments": 289
+  },
+  {
+    "date": "2024-01-29",
+    "platform": "TikTok",
+    "campaign_id": "tt_8003",
+    "campaign_name": "Traffic_Campaign",
+    "ad_group_id": "ttad_9003",
+    "ad_group_name": "Trending_Sounds",
+    "impressions": 245678,
+    "clicks": 3890,
+    "cost": 467.8,
+    "conversions": 34,
+    "conversion_value": 0.0,
+    "video_views": 195678,
+    "likes": 8567,
+    "shares": 2345,
+    "comments": 567
+  },
+  {
+    "date": "2024-01-29",
+    "platform": "TikTok",
+    "campaign_id": "tt_8004",
+    "campaign_name": "Influencer_Collab",
+    "ad_group_id": "ttad_9004",
+    "ad_group_name": "Creator_Partnership",
+    "impressions": 423456,
+    "clicks": 6890,
+    "cost": 1056.8,
+    "conversions": 107,
+    "conversion_value": 0.0,
+    "video_views": 356789,
+    "likes": 18890,
+    "shares": 5456,
+    "comments": 1489
+  },
+  {
+    "date": "2024-01-30",
+    "platform": "TikTok",
+    "campaign_id": "tt_8001",
+    "campaign_name": "Awareness_GenZ",
+    "ad_group_id": "ttad_9001",
+    "ad_group_name": "Dance_Challenge",
+    "impressions": 295678,
+    "clicks": 4345,
+    "cost": 573.2,
+    "conversions": 44,
+    "conversion_value": 0.0,
+    "video_views": 241234,
+    "likes": 10567,
+    "shares": 2856,
+    "comments": 667
+  },
+  {
+    "date": "2024-01-30",
+    "platform": "TikTok",
+    "campaign_id": "tt_8002",
+    "campaign_name": "Conversion_Focus",
+    "ad_group_id": "ttad_9002",
+    "ad_group_name": "Product_Demo",
+    "impressions": 161234,
+    "clicks": 3089,
+    "cost": 823.7,
+    "conversions": 83,
+    "conversion_value": 0.0,
+    "video_views": 113456,
+    "likes": 5523,
+    "shares": 1589,
+    "comments": 301
+  },
+  {
+    "date": "2024-01-30",
+    "platform": "TikTok",
+    "campaign_id": "tt_8003",
+    "campaign_name": "Traffic_Campaign",
+    "ad_group_id": "ttad_9003",
+    "ad_group_name": "Trending_Sounds",
+    "impressions": 251234,
+    "clicks": 3967,
+    "cost": 481.5,
+    "conversions": 35,
+    "conversion_value": 0.0,
+    "video_views": 198901,
+    "likes": 8678,
+    "shares": 2378,
+    "comments": 556
+  },
+  {
+    "date": "2024-01-30",
+    "platform": "TikTok",
+    "campaign_id": "tt_8004",
+    "campaign_name": "Influencer_Collab",
+    "ad_group_id": "ttad_9004",
+    "ad_group_name": "Creator_Partnership",
+    "impressions": 434567,
+    "clicks": 7012,
+    "cost": 1089.3,
+    "conversions": 109,
+    "conversion_value": 0.0,
+    "video_views": 367890,
+    "likes": 19234,
+    "shares": 5534,
+    "comments": 1523
+  }
+];
+
+        // State Management
+        let currentSortColumn = 'conversions';
+        let currentSortDirection = 'desc';
+
+        // Chart References
+        let trendChartObj = null;
+        let shareChartObj = null;
+
+        // Number Format Helper
+        const formatNum = (num) => new Intl.NumberFormat().format(num);
+        const formatCurr = (num) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(num);
+        const formatPct = (num) => (num * 100).toFixed(2) + '%';
+
+        // Filter and calculate aggregated stats
+        function getFilteredData() {
+            const selectedPlatform = document.getElementById('platformFilter').value;
+            const startDateStr = document.getElementById('startDate').value;
+            const endDateStr = document.getElementById('endDate').value;
+
+            return rawData.filter(item => {
+                const matchPlatform = selectedPlatform === 'All' || item.platform === selectedPlatform;
+                const matchDate = item.date >= startDateStr && item.date <= endDateStr;
+                return matchPlatform && matchDate;
+            });
+        }
+
+        // Update KPI card metrics
+        function updateKPIs(filteredData) {
+            let totalSpend = 0;
+            let totalImpressions = 0;
+            let totalClicks = 0;
+            let totalConversions = 0;
+
+            filteredData.forEach(item => {
+                totalSpend += item.cost;
+                totalImpressions += item.impressions;
+                totalClicks += item.clicks;
+                totalConversions += item.conversions;
+            });
+
+            const ctr = totalImpressions > 0 ? (totalClicks / totalImpressions) : 0;
+            const cpc = totalClicks > 0 ? (totalSpend / totalClicks) : 0;
+            const cpa = totalConversions > 0 ? (totalSpend / totalConversions) : 0;
+
+            document.getElementById('kpiSpend').innerText = formatCurr(totalSpend);
+            document.getElementById('kpiImpressions').innerText = formatNum(totalImpressions);
+            document.getElementById('kpiClicks').innerText = formatNum(totalClicks);
+            document.getElementById('kpiConversions').innerText = formatNum(totalConversions);
+            document.getElementById('kpiCTR').innerText = formatPct(ctr);
+            document.getElementById('kpiCPC').innerText = formatCurr(cpc);
+            document.getElementById('kpiCPA').innerText = formatCurr(cpa);
+        }
+
+        // Render Trend Chart
+        function renderTrendChart(filteredData) {
+            const ctx = document.getElementById('trendChart').getContext('2d');
+            
+            // Group by Date
+            const dailyData = {};
+            filteredData.forEach(item => {
+                if (!dailyData[item.date]) {
+                    dailyData[item.date] = { spend: 0, clicks: 0 };
+                }
+                dailyData[item.date].spend += item.cost;
+                dailyData[item.date].clicks += item.clicks;
+            });
+
+            const dates = Object.keys(dailyData).sort();
+            const spendData = dates.map(d => dailyData[d].spend);
+            const clickData = dates.map(d => dailyData[d].clicks);
+
+            if (trendChartObj) {
+                trendChartObj.destroy();
+            }
+
+            trendChartObj = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: dates,
+                    datasets: [
+                        {
+                            label: 'Spend ($)',
+                            data: spendData,
+                            borderColor: '#6366f1',
+                            backgroundColor: 'rgba(99, 102, 241, 0.1)',
+                            borderWidth: 2,
+                            yAxisID: 'ySpend',
+                            tension: 0.3,
+                            fill: true
+                        },
+                        {
+                            label: 'Clicks',
+                            data: clickData,
+                            borderColor: '#0ea5e9',
+                            backgroundColor: 'rgba(14, 165, 233, 0.1)',
+                            borderWidth: 2,
+                            yAxisID: 'yClicks',
+                            tension: 0.3,
+                            fill: false
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            labels: { color: '#f3f4f6' }
+                        },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { color: 'rgba(255, 255, 255, 0.05)' },
+                            ticks: { color: '#9ca3af' }
+                        },
+                        ySpend: {
+                            type: 'linear',
+                            position: 'left',
+                            title: { display: true, text: 'Spend ($)', color: '#f3f4f6' },
+                            grid: { color: 'rgba(255, 255, 255, 0.05)' },
+                            ticks: { color: '#9ca3af', callback: val => '$' + val }
+                        },
+                        yClicks: {
+                            type: 'linear',
+                            position: 'right',
+                            title: { display: true, text: 'Clicks', color: '#f3f4f6' },
+                            grid: { drawOnChartArea: false },
+                            ticks: { color: '#9ca3af' }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Render Share Chart
+        function renderShareChart(filteredData) {
+            const ctx = document.getElementById('shareChart').getContext('2d');
+            
+            // Group by Platform
+            const platformSpend = { Facebook: 0, Google: 0, TikTok: 0 };
+            filteredData.forEach(item => {
+                if (platformSpend[item.platform] !== undefined) {
+                    platformSpend[item.platform] += item.cost;
+                }
+            });
+
+            const labels = Object.keys(platformSpend);
+            const spendValues = Object.values(platformSpend);
+
+            if (shareChartObj) {
+                shareChartObj.destroy();
+            }
+
+            shareChartObj = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: spendValues,
+                        backgroundColor: ['#1877f2', '#ea4335', '#0ea5e9'],
+                        borderColor: '#161c2d',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'right',
+                            labels: { color: '#f3f4f6' }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const val = context.raw;
+                                    const sum = context.dataset.data.reduce((a, b) => a + b, 0);
+                                    const pct = ((val / sum) * 100).toFixed(1) + '%';
+                                    return `Spend: $${val.toFixed(2)} (${pct})`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Aggregate by Campaign for Table Display
+        function getAggregatedCampaigns(filteredData) {
+            const campaignMap = {};
+            
+            filteredData.forEach(item => {
+                const key = item.campaign_id;
+                if (!campaignMap[key]) {
+                    campaignMap[key] = {
+                        campaign_name: item.campaign_name,
+                        platform: item.platform,
+                        impressions: 0,
+                        clicks: 0,
+                        cost: 0,
+                        conversions: 0
+                    };
+                }
+                campaignMap[key].impressions += item.impressions;
+                campaignMap[key].clicks += item.clicks;
+                campaignMap[key].cost += item.cost;
+                campaignMap[key].conversions += item.conversions;
+            });
+
+            return Object.values(campaignMap).map(c => {
+                c.ctr = c.impressions > 0 ? (c.clicks / c.impressions) : 0;
+                c.cpc = c.clicks > 0 ? (c.cost / c.clicks) : 0;
+                c.cpa = c.conversions > 0 ? (c.cost / c.conversions) : 0;
+                return c;
+            });
+        }
+
+        // Render Campaign Table
+        function renderTable() {
+            const filteredData = getFilteredData();
+            let campaigns = getAggregatedCampaigns(filteredData);
+            const searchVal = document.getElementById('tableSearch').value.toLowerCase();
+
+            // Filter by search
+            if (searchVal) {
+                campaigns = campaigns.filter(c => c.campaign_name.toLowerCase().includes(searchVal));
+            }
+
+            // Sort logic
+            campaigns.sort((a, b) => {
+                let valA = a[currentSortColumn];
+                let valB = b[currentSortColumn];
+                
+                if (typeof valA === 'string') {
+                    return currentSortDirection === 'asc' 
+                        ? valA.localeCompare(valB) 
+                        : valB.localeCompare(valA);
+                } else {
+                    return currentSortDirection === 'asc' 
+                        ? valA - valB 
+                        : valB - valA;
+                }
+            });
+
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = '';
+
+            campaigns.forEach(c => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><strong>${c.campaign_name}</strong></td>
+                    <td><span class="badge badge-${c.platform.toLowerCase()}">${c.platform}</span></td>
+                    <td>${formatNum(c.impressions)}</td>
+                    <td>${formatNum(c.clicks)}</td>
+                    <td>${formatPct(c.ctr)}</td>
+                    <td>${formatCurr(c.cost)}</td>
+                    <td>${formatNum(c.conversions)}</td>
+                    <td>${c.clicks > 0 ? formatCurr(c.cpc) : 'N/A'}</td>
+                    <td>${c.conversions > 0 ? formatCurr(c.cpa) : 'N/A'}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Handle Table Sorting
+        function sortTable(column) {
+            const thElements = document.querySelectorAll('th');
+            thElements.forEach(th => {
+                th.classList.remove('sort-asc', 'sort-desc');
+            });
+
+            if (currentSortColumn === column) {
+                currentSortDirection = currentSortDirection === 'asc' ? 'desc' : 'asc';
+            } else {
+                currentSortColumn = column;
+                currentSortDirection = 'desc';
+            }
+
+            // Add sorting indicator to column headers
+            const th = Array.from(thElements).find(t => t.innerText.toLowerCase().includes(column.replace('_', ' ').replace('ctr', '').trim()));
+            if (th) {
+                th.classList.add(currentSortDirection === 'asc' ? 'sort-asc' : 'sort-desc');
+            }
+
+            renderTable();
+        }
+
+        // Global Update trigger
+        function updateDashboard() {
+            const filteredData = getFilteredData();
+            updateKPIs(filteredData);
+            renderTrendChart(filteredData);
+            renderShareChart(filteredData);
+            renderTable();
+        }
+
+        // Initialize
+        window.onload = function() {
+            updateDashboard();
+            // Set initial sort class in table header
+            const ths = document.querySelectorAll('th');
+            // conversions is the 7th column (index 6)
+            ths[6].classList.add('sort-desc');
+        };
+    </script>
+</body>
+</html>
